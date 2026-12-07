@@ -20,7 +20,7 @@
         "@bochilteam/scraper-facebook": "^5.0.0",
         "@ffmpeg-installer/ffmpeg": "^1.1.0",
         "@vitalets/google-translate-api": "^9.2.1",
-        "amonbaileys": "^1.0.0",
+        "amonbaileys": "^1.0.2",
         "acrcloud": "^1.4.0",
         "axios": "^1.7.2",
         "express": "^4.19.2",
