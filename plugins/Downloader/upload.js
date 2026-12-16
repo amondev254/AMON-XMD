@@ -1,4 +1,3 @@
-import { generateWAMessageFromContent, proto } from '@whiskeysockets/baileys';
 import { sendInteractive } from '../../lib/sendInteractive.js';
 import { uploadToUrl } from '../../lib/toUrl.js';
 
@@ -35,25 +34,7 @@ export default {
 
             const resultText = `╭❖✦〔 ᴜᴘʟᴏᴀᴅ ᴅᴏɴᴇ 〕✦❖\n▸ \n▸ 🔗 *Link:* ${link}\n▸ 📁 *Size:* ${fileSizeMB} MB\n╰✦❖━━━━━━━━━━━━━━━\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 𝐀ᴍᴏɴ 𝐃ᴇᴠ ・ 𝐀𝐌𝐎𝐍-𝐗𝐌𝐃`;
 
-            try {
-                const msg = await generateWAMessageFromContent(m.chat, proto.Message.fromObject({
-                    interactiveMessage: {
-                        body: { text: resultText },
-                        footer: { text: '' },
-                        nativeFlowMessage: {
-                            messageVersion: 1,
-                            buttons: [{
-                                name: 'cta_copy',
-                                buttonParamsJson: JSON.stringify({ display_text: 'Copy Link', copy_code: link })
-                            }],
-                            messageParamsJson: ''
-                        }
-                    }
-                }), { userJid: client.user?.id });
-                await client.relayMessage(m.chat, msg.message, { messageId: msg.key.id });
-            } catch {
-                await sendInteractive(client, m, resultText);
-            }
+            await client.sendMessage(m.chat, { text: resultText });
 
         } catch (err) {
             await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});

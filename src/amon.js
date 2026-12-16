@@ -824,10 +824,6 @@ export default async (client, m, chatUpdate, store) => {
             try {
                 return await client.sendMessage(chatId, {
                     text: String(textMsg ?? ''),
-                    title: 'AMON-XMD',
-                    subtitle: '',
-                    footer: '©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 𝐀ᴍᴏɴ 𝐃ᴇᴠ ・ 𝐀𝐌𝐎𝐍-𝐗𝐌𝐃',
-                    interactiveButtons: [{ name: 'inapp_signup', buttonParamsJson: '{}' }],
                     ...options
                 });
             } catch (e) {

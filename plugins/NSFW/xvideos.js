@@ -8,7 +8,7 @@ export default async (context) => {
 
     if (!text) {
         await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
-        return sendInteractive(client, m, `╭❖✦〔 xᴠꞮᴅᴇᴏꜱ 〕✦❖\n▸ You dumb fuck, type something.\n▸ I'm not psychic.\n╰✦❖━━━━━━━━━━━━━━━\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 𝐀ᴍᴏɴ 𝐃ᴇᴠ ・ 𝐀𝐌𝐎𝐍-𝐗𝐌𝐃`);
+        return sendInteractive(client, m, `╭❖✦〔 xᴠꞮᴅᴇᴏꜱ 〕✦❖\n▸ Give me a search term first.\n╰✦❖━━━━━━━━━━━━━━━\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 𝐀ᴍᴏɴ 𝐃ᴇᴠ ・ 𝐀𝐌𝐎𝐍-𝐗𝐌𝐃`);
     }
     if (text.length > 150) {
         await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
@@ -34,7 +34,7 @@ export default async (context) => {
         if (!firstHref) {
             await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } });
             return sendInteractive(client, m, `╭❖✦〔 xᴠꞮᴅᴇᴏꜱ 〕✦❖
-▸ \n▸ Couldn't find shit for "${text}".\n▸ Try better keywords, retard.\n╰✦❖━━━━━━━━━━━━━━━\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 𝐀ᴍᴏɴ 𝐃ᴇᴠ ・ 𝐀𝐌𝐎𝐍-𝐗𝐌𝐃`);
+▸ \n▸ No results found for "${text}".\n▸ Try different keywords.\n╰✦❖━━━━━━━━━━━━━━━\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 𝐀ᴍᴏɴ 𝐃ᴇᴠ ・ 𝐀𝐌𝐎𝐍-𝐗𝐌𝐃`);
         }
 
         const videoUrl = `https://www.xvideos.com${firstHref}`;

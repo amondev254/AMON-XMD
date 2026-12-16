@@ -32,7 +32,7 @@ export default async (context) => {
 
         if (value === 'on' && !isBotAdmin) {
             await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
-            return await client.sendMessage(m.chat, { text: formatStylishReply("ANTITAG", "I need admin privileges to enable Antitag, you clown!") });
+            return await client.sendMessage(m.chat, { text: formatStylishReply("ANTITAG", "I need admin privileges to enable Antitag.") });
         }
 
         const _ON  = new Set(['on','enable','enabled','activate','activated','true','1','yes','start']);

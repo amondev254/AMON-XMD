@@ -80,7 +80,7 @@ export default async (client, m) => {
             try {
                 await client.groupParticipantsUpdate(m.chat, [sender], 'remove');
                 await client.sendMessage(m.chat, {
-                    text: fmt(`🚫 @${username} KICKED for status mention.\nMessage deleted. Rules aren't optional. 😈`),
+                    text: fmt(`🚫 @${username} KICKED for status mention.\nMessage deleted. Rules are enforced. ⚡`),
                     mentions: [sender] });
             } catch (e) {
                 await client.sendMessage(m.chat, {
@@ -98,13 +98,13 @@ export default async (client, m) => {
             await resetWarn(m.chat, username);
             try { await client.groupParticipantsUpdate(m.chat, [sender], 'remove'); } catch {}
             await client.sendMessage(m.chat, {
-                text: fmt(`🚨 @${username} KICKED!\n▸ Reason: Status mention spam\n▸ Warns: ${newCount}/${MAX_WARNS}\n▸ That's your limit. Get out. 😈`),
+                text: fmt(`🚨 @${username} KICKED!\n▸ Reason: Status mention spam\n▸ Warns: ${newCount}/${MAX_WARNS}\n▸ Warn limit reached. User removed. ⚡`),
                 mentions: [sender] });
             return;
         }
 
         await client.sendMessage(m.chat, {
-            text: fmt(`⚠️ @${username}, warned for status mention!\n▸ Message deleted.\n▸ Warns: ${newCount}/${MAX_WARNS}\n▸ ${remaining} more and you're GONE. 😈`),
+            text: fmt(`⚠️ @${username}, warned for status mention!\n▸ Message deleted.\n▸ Warns: ${newCount}/${MAX_WARNS}\n▸ ${remaining} more and you will be removed. ⚡`),
             mentions: [sender] });
     } catch (err) {
         console.error('[ANTISTATUSMENTION] Error:', err.message);

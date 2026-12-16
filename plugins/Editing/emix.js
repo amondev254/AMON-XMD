@@ -45,7 +45,7 @@ if (!text) {
 
     } else {
       sendInteractive(client, m, `╭❖✦〔 ꜰᴀꞮʟᴇᴅ 〕✦❖
-▸ Unable to create emoji mix.\n▸ Your emoji combo is trash.\n╰✦❖━━━━━━━━━━━━━━━\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 𝐀ᴍᴏɴ 𝐃ᴇᴠ ・ 𝐀𝐌𝐎𝐍-𝐗𝐌𝐃`);
+▸ Unable to create emoji mix.\n▸ Try a different emoji combo.\n╰✦❖━━━━━━━━━━━━━━━\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 𝐀ᴍᴏɴ 𝐃ᴇᴠ ・ 𝐀𝐌𝐎𝐍-𝐗𝐌𝐃`);
     }
   } catch (error) {
     await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } });

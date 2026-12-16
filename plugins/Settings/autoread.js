@@ -37,7 +37,7 @@ export default async (context) => {
         await client.sendMessage(m.chat, { react: { text: '✅', key: m.reactKey } });
         return await client.sendMessage(
           m.chat,
-          { text: formatStylishReply("AUTOREAD", `Autoread ${value.toUpperCase()} activated! ${action ? 'Bot\'s reading every message like a creep.' : 'No more spying on your trash messages.'}\n▸ \n▸ 📌 Usage: ${prefix}autoread on | ${prefix}autoread off`) },
+          { text: formatStylishReply("AUTOREAD", `Autoread ${value.toUpperCase()} activated! ${action ? 'New messages are now read automatically. ⚡' : 'Messages will now stay unread.'}\n▸ \n▸ 📌 Usage: ${prefix}autoread on | ${prefix}autoread off`) },
           { ad: true }
         );
       }
@@ -50,7 +50,7 @@ export default async (context) => {
     await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
       await client.sendMessage(
         m.chat,
-        { text: formatStylishReply("AUTOREAD", "Shit broke, couldn't mess with autoread. Database or something's fucked. Try later.") },
+        { text: formatStylishReply("AUTOREAD", "Could not update autoread. Try again later.") },
         { ad: true }
       );
     }

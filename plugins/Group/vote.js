@@ -69,23 +69,8 @@ export default {
         }
 
         try {
-            if (options.length <= 3) {
-                await client.sendMessage(m.chat, {
-                    text: `📊 *${pollName}*\nTap an option to vote:`,
-                    footer: 'AMON-XMD poll vote',
-                    interactiveButtons: options.map((name) => ({
-                        name: 'quick_reply',
-                        buttonParamsJson: JSON.stringify({ display_text: name, id: encodePollVoteButton(pollId, creatorJid, secret, name) })
-                    }))
-                });
-            } else {
-                await client.sendMessage(m.chat, {
-                    text: `📊 *${pollName}*\nPick an option to vote:`,
-                    footer: 'AMON-XMD poll vote',
-                    buttonText: 'Vote',
-                    sections: [{ title: pollName, rows: options.map((name) => ({ title: name, rowId: encodePollVoteButton(pollId, creatorJid, secret, name) })) }]
-                });
-            }
+            const list = options.map((name, i) => `▸ ${i + 1}. ${name}`).join('\n');
+            await client.sendMessage(m.chat, { text: `📊 *${pollName}*\n${list}` });
             await client.sendMessage(m.chat, { react: { text: '✅', key: m.reactKey } });
         } catch (e) {
             console.error('[VOTE] send failed:', e?.message || e);

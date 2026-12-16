@@ -48,7 +48,7 @@ export default async (context) => {
     await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
       await client.sendMessage(
         m.chat,
-        { text: formatStylishReply("Shit broke, couldn't mess with start message. Database or something's fucked. Try later.") },
+        { text: formatStylishReply("Could not update start message. Try again later.") },
         { ad: true }
       );
     }

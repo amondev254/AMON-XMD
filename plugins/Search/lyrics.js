@@ -68,7 +68,7 @@ export default async (context) => {
           }
         }
       );
-      await client.relayMessage(m.chat, msg.message, { messageId: msg.key.id });
+      throw new Error('plain-fallback');
       await client.sendMessage(m.chat, { react: { text: '✅', key: m.reactKey } }).catch(() => {});
     } catch {
       await client.sendMessage(m.chat, { react: { text: '✅', key: m.reactKey } });

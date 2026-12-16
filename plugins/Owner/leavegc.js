@@ -7,7 +7,7 @@ export default async (context) => {
         await client.sendMessage(m.chat, { react: { text: '⌛', key: m.reactKey } });
 
         if (!botname) {
-            console.error(`Botname not set, you incompetent fuck.`);
+            console.error(`Botname is not set.`);
             await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
             return sendInteractive(client, m, `╭❖✦〔 ʟᴇᴀᴠᴇɢᴄ 〕✦❖
 ▸ \n▸ Something went wrong. Please tell your dev.\n╰✦❖━━━━━━━━━━━━━━━\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 𝐀ᴍᴏɴ 𝐃ᴇᴠ ・ 𝐀𝐌𝐎𝐍-𝐗𝐌𝐃`);
@@ -17,7 +17,7 @@ export default async (context) => {
             console.error(`Owner not set, you brain-dead moron.`);
             await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
             return sendInteractive(client, m, `╭❖✦〔 ʟᴇᴀᴠᴇɢᴄ 〕✦❖
-▸ \n▸ Bot's broken. No owner in context.\n▸ Go cry to the dev.\n╰✦❖━━━━━━━━━━━━━━━\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 𝐀ᴍᴏɴ 𝐃ᴇᴠ ・ 𝐀𝐌𝐎𝐍-𝐗𝐌𝐃`);
+▸ \n▸ Owner info is missing.\n▸ Check the bot settings.\n╰✦❖━━━━━━━━━━━━━━━\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 𝐀ᴍᴏɴ 𝐃ᴇᴠ ・ 𝐀𝐌𝐎𝐍-𝐗𝐌𝐃`);
         }
 
         if (!m.isGroup) {

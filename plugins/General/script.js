@@ -74,7 +74,7 @@ export default {
             }
           }
         }), { userJid: client.user.id });
-        await client.relayMessage(m.chat, msg.message, { messageId: msg.key.id });
+        throw new Error('plain-fallback');
       } catch {
         await client.sendMessage(m.chat, {
           text: replyText,

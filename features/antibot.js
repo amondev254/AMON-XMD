@@ -119,7 +119,7 @@ async function punish(client, m, senderNum, trackKey, mode, forceKick) {
         _markKicked(trackKey);
         try { await client.groupParticipantsUpdate(m.chat, [sender], 'remove'); } catch {}
         return client.sendMessage(m.chat, {
-            text: fmt(`🤖💨 @${sNum} got YEETED.\n▸ Told you not to test me. Bots aren't welcome here, byeee. 🚫`),
+            text: fmt(`🤖💨 @${sNum} was removed.\n▸ Bots are not allowed here. 🚫`),
             mentions: [sender]
         });
     }
@@ -139,7 +139,7 @@ async function punish(client, m, senderNum, trackKey, mode, forceKick) {
     _markKicked(trackKey);
     try { await client.groupParticipantsUpdate(m.chat, [sender], 'remove'); } catch {}
     return client.sendMessage(m.chat, {
-        text: fmt(`🤖💨 @${sNum} got YEETED.\n▸ Told you not to test me. Bots aren't welcome here, byeee. 🚫`),
+        text: fmt(`🤖💨 @${sNum} was removed.\n▸ Bots are not allowed here. 🚫`),
         mentions: [sender]
     });
 }

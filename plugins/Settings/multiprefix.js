@@ -20,7 +20,7 @@ export default async (context) => {
                 if (isEnabled) {
                     await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } });
                     await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
-                    return await client.sendMessage(m.chat, { text: fmt('Multi-prefix already ON, clown. 🔥 All prefixes (. ! / #) work.') });
+                    return await client.sendMessage(m.chat, { text: fmt('Multi-prefix is already ON. All prefixes (. ! / #) work.') });
                 }
                 await updateSetting('multiprefix', true);
                 await client.sendMessage(m.chat, { react: { text: '✅', key: m.reactKey } });
@@ -31,7 +31,7 @@ export default async (context) => {
                 if (!isEnabled) {
                     await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } });
                     await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
-                    return await client.sendMessage(m.chat, { text: fmt(`Multi-prefix already OFF, clown. 🙄 Single prefix: *${settings.prefix || '.'}*`) });
+                    return await client.sendMessage(m.chat, { text: fmt(`Multi-prefix is already OFF. Single prefix: *${settings.prefix || '.'}*`) });
                 }
                 await updateSetting('multiprefix', false);
                 await client.sendMessage(m.chat, { react: { text: '✅', key: m.reactKey } });

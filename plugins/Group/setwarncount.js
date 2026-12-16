@@ -15,7 +15,7 @@ export default async (context) => {
 
         if (!rawInput) {
             return await client.sendMessage(m.chat, {
-                text: fmt(`Current warn limit for this group: *${current}*\n▸ \n▸ Usage: .setwarncount <number>\n▸ Example: .setwarncount 5\n▸ \n▸ When a user hits the limit\n▸ they get kicked automatically. 😈\n▸ Min: 1 — Max: 10`)
+                text: fmt(`Current warn limit for this group: *${current}*\n▸ \n▸ Usage: .setwarncount <number>\n▸ Example: .setwarncount 5\n▸ \n▸ When a user hits the limit\n▸ they get kicked automatically. ⚡\n▸ Min: 1 — Max: 10`)
             });
         }
 
@@ -34,7 +34,7 @@ export default async (context) => {
         await setWarnLimit(m.chat, num);
 
         await client.sendMessage(m.chat, {
-            text: fmt(`✅ Warn limit updated to *${num}*.\n▸ Members now get kicked after ${num} warns. 😈`)
+            text: fmt(`✅ Warn limit updated to *${num}*.\n▸ Members now get kicked after ${num} warns. ⚡`)
         });
     });
 };

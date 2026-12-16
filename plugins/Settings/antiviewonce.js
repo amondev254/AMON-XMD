@@ -28,7 +28,7 @@ export default async (context) => {
 
                 await updateSetting('antiviewonce', action);
                 await client.sendMessage(m.chat, { react: { text: '✅', key: m.reactKey } });
-                return await sendInteractive(client, m, fmt('ANTIVIEWONCE', `Antiviewonce ${value.toUpperCase()}! ${action ? 'Every view-once gets saved to my DM. Nothing gets past me. 😈' : 'View-once messages are free to vanish now.'}\n▸ \n▸ 📌 Usage: ${prefix}antiviewonce on | ${prefix}antiviewonce off`));
+                return await sendInteractive(client, m, fmt('ANTIVIEWONCE', `Antiviewonce ${value.toUpperCase()}! ${action ? 'View-once messages are now saved automatically. AMON-XMD never misses. ⚡' : 'View-once messages will now disappear as usual.'}\n▸ \n▸ 📌 Usage: ${prefix}antiviewonce on | ${prefix}antiviewonce off`));
             }
 
             await client.sendMessage(m.chat, { react: { text: '📋', key: m.reactKey } });

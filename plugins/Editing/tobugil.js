@@ -83,7 +83,7 @@ export default {
             if (error.message.includes('UPLOAD FAILED')) {
                 errorMessage += "Catbox upload failed.";
             } else if (error.message.includes('timeout')) {
-                errorMessage += "Processing took too long, your image is trash.";
+                errorMessage += "Processing took too long. Try again.";
             } else if (error.message.includes('Invalid response')) {
                 errorMessage += "API returned garbage.";
             } else if (error.message.includes('Network Error')) {

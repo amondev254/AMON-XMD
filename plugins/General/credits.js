@@ -25,12 +25,10 @@ export default async (context) => {
 
   try {
     const replyText = `╭❖✦〔 ᴄʀᴇᴅɪᴛꜱ 〕✦❖
-▸ All hail *𝐀ᴍᴏɴ 𝐃ᴇᴠ*, the badass who\n▸ built this bot from the ground up.\n▸ Nobody else gets credit—fuck 'em.\n▸ This is my empire, and I run this\n▸ shit solo.\n▸ \n▸ Bow down to *𝐀ᴍᴏɴ 𝐃ᴇᴠ*\n╰✦❖━━━━━━━━━━━━━━━\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 𝐀ᴍᴏɴ 𝐃ᴇᴠ ・ 𝐀𝐌𝐎𝐍-𝐗𝐌𝐃`;
+▸ Created and maintained by *𝐀ᴍᴏɴ 𝐃ᴇᴠ*.\n▸ Built from the ground up for AMON-XMD.\n▸ Design, code and commands by Amon.\n▸ \n▸ Powered by *𝐀ᴍᴏɴ 𝐃ᴇᴠ* ⚡\n╰✦❖━━━━━━━━━━━━━━━\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 𝐀ᴍᴏɴ 𝐃ᴇᴠ ・ 𝐀𝐌𝐎𝐍-𝐗𝐌𝐃`;
 
     await client.sendMessage(m.chat, {
       text: replyText,
-      footer: `©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 𝐀ᴍᴏɴ 𝐃ᴇᴠ ・ 𝐀𝐌𝐎𝐍-𝐗𝐌𝐃`,
-      viewOnce: true
     });
   } catch (error) {
     await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});

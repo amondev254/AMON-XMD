@@ -15,7 +15,7 @@
     "startCommand": "npm start",
     "restartPolicy": "ON_FAILURE",
     "environmentVariables": {
-      "PORT": "10000",
+      "PORT": "8080",
       "SESSION": {
         "description": "Enter the WhatsApp session ID from the linking website",
         "required": true,

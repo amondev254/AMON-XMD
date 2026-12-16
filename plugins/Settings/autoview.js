@@ -35,7 +35,7 @@ export default async (context) => {
         await client.sendMessage(m.chat, { react: { text: '✅', key: m.reactKey } });
         return await client.sendMessage(
           m.chat,
-          { text: formatStylishReply('AUTOVIEW', `Autoview Status ${value.toUpperCase()}! ${newState ? 'I\'ll view every status like a king!' : 'I\'m done with your boring statuses.'}\n▸ \n▸ 📌 Usage: ${prefix}autoview on | ${prefix}autoview off`) },
+          { text: formatStylishReply('AUTOVIEW', `Autoview Status ${value.toUpperCase()}! ${newState ? 'Statuses are now viewed automatically. ⚡' : 'Auto status view is now off.'}\n▸ \n▸ 📌 Usage: ${prefix}autoview on | ${prefix}autoview off`) },
           { ad: true }
         );
       }
@@ -48,7 +48,7 @@ export default async (context) => {
     await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
       await client.sendMessage(
         m.chat,
-        { text: formatStylishReply('AUTOVIEW', 'Something broke, couldn\'t update Autoview. Database is probably drunk. Try later.') },
+        { text: formatStylishReply('AUTOVIEW', 'Could not update Autoview. Try again later.') },
         { ad: true }
       );
     }

@@ -64,7 +64,7 @@ export default {
       const name = m.pushName || m.name || 'there';
       const tag = stillLid ? null : (String(displayJid).split('@')[0].split(':')[0].replace(/\D/g, '') || null);
       const who = stillLid ? name : ('@' + tag);
-      const caption = `╭❖✦〔 Ɪ'ᴍ ᴀʟɪᴠᴇ 〕✦❖\n▸ ${greeting}, ${who}!\n▸ I'm up and running.\n▸ Been alive for ${uptimeStr}.\n▸ Type *${prefix}menu* if you need\n▸ help, which you probably do.\n╰✦❖━━━━━━━━━━━━━━━`;
+      const caption = `╭❖✦〔 Ɪ'ᴍ ᴀʟɪᴠᴇ 〕✦❖\n▸ ${greeting}, ${who}!\n▸ I'm up and running.\n▸ Been alive for ${uptimeStr}.\n▸ Type *${prefix}menu* to see all commands.\n╰✦❖━━━━━━━━━━━━━━━`;
       const mentionList = stillLid ? [] : [displayJid];
 
       try {

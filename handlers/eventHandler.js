@@ -137,7 +137,7 @@ const Events = async (client, event, pict) => {
             const customCaption = buildWelcomeCaption(customWelcome, userName, participantJid, metadata.subject, desc);
             const caption = customCaption ||
 `╭❖✦〔 ᴡᴇʟᴄᴏᴍᴇ 〕✦❖
-▸ 😈 *Yo, @${userName}, welcome to the chaos!*
+▸ ⚡ *Welcome, @${userName}! Glad to have you here.*
 ▸ 
 ▸ 🤖 *Bot*: 𝐀𝐌𝐎𝐍-𝐗𝐌𝐃
 ▸ 🦁 *Group*: ${metadata.subject}

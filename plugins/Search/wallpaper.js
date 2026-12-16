@@ -40,7 +40,7 @@ export default async (context) => {
     if (results.length === 0) {
       await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } });
       return sendInteractive(client, m, `╭❖✦〔 ᴡᴀʟʟᴘᴀᴘᴇƦ 〕✦❖
-▸ No wallpapers found for "${query}". Your taste sucks.\n╰✦❖━━━━━━━━━━━━━━━\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 𝐀ᴍᴏɴ 𝐃ᴇᴠ ・ 𝐀𝐌𝐎𝐍-𝐗𝐌𝐃`);
+▸ No wallpapers found for "${query}". Try another search.\n╰✦❖━━━━━━━━━━━━━━━\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 𝐀ᴍᴏɴ 𝐃ᴇᴠ ・ 𝐀𝐌𝐎𝐍-𝐗𝐌𝐃`);
     }
 
     const toSend = results.slice(0, count);

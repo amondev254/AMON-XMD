@@ -35,7 +35,7 @@ export default async (context) => {
         await client.sendMessage(m.chat, { react: { text: '✅', key: m.reactKey } });
         return await client.sendMessage(
           m.chat,
-          { text: formatStylishReply("ANTIEDIT", `Antiedit ${value.toUpperCase()} activated! ${action ? 'Every sneaky edit gets caught now. No hiding.' : 'Edits fly under the radar. Your loss.'}\n▸ \n▸ 📌 Usage: ${prefix}antiedit on | ${prefix}antiedit off`) },
+          { text: formatStylishReply("ANTIEDIT", `Antiedit ${value.toUpperCase()} activated! ${action ? 'Edited messages are now caught. ⚡' : 'Edited messages will now pass normally.'}\n▸ \n▸ 📌 Usage: ${prefix}antiedit on | ${prefix}antiedit off`) },
           { ad: true }
         );
       }
@@ -48,7 +48,7 @@ export default async (context) => {
     await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
       await client.sendMessage(
         m.chat,
-        { text: formatStylishReply("ANTIEDIT", "Shit broke, couldn't mess with antiedit. Try later.") },
+        { text: formatStylishReply("ANTIEDIT", "Could not update antiedit. Try again later.") },
         { ad: true }
       );
     }

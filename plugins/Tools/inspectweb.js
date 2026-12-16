@@ -87,6 +87,6 @@ ${mediaFiles.map(f => `▸ ${f}`).join('\n')}\n╰✦❖━━━━━━━━
     await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
         console.error(error);
         return sendInteractive(client, m, `╭❖✦〔 ᴇƦƦᴏƦ 〕✦❖
-▸ Error fetching website content. Site's probably trash.\n╰✦❖━━━━━━━━━━━━━━━\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 𝐀ᴍᴏɴ 𝐃ᴇᴠ ・ 𝐀𝐌𝐎𝐍-𝐗𝐌𝐃`);
+▸ Error fetching website content. Check the URL and try again.\n╰✦❖━━━━━━━━━━━━━━━\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 𝐀ᴍᴏɴ 𝐃ᴇᴠ ・ 𝐀𝐌𝐎𝐍-𝐗𝐌𝐃`);
     }
 };

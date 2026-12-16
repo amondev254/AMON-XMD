@@ -10,7 +10,7 @@ export default async (context) => {
         await client.sendMessage(m.chat, { react: { text: '⌛', key: m.reactKey } });
 
         if (!herokuAppName || !herokuApiKey) {
-            await sendInteractive(client, m, "╭❖✦〔 ꜱᴇᴛᴠᴀƦ 〕✦❖\n▸ Heroku app name or API key not set, you clown.\n▸ Set HEROKU_APP_NAME and HEROKU_API_KEY first!\n╰✦❖━━━━━━━━━━━━━━━\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 𝐀ᴍᴏɴ 𝐃ᴇᴠ ・ 𝐀𝐌𝐎𝐍-𝐗𝐌𝐃");
+            await sendInteractive(client, m, "╭❖✦〔 ꜱᴇᴛᴠᴀƦ 〕✦❖\n▸ Heroku app name or API key is not set.\n▸ Set HEROKU_APP_NAME and HEROKU_API_KEY first!\n╰✦❖━━━━━━━━━━━━━━━\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 𝐀ᴍᴏɴ 𝐃ᴇᴠ ・ 𝐀𝐌𝐎𝐍-𝐗𝐌𝐃");
             return;
         }
 

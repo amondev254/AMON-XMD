@@ -349,10 +349,6 @@ function smsg(conn, m, store, resolvedChatJid = null) {
     try {
       return conn.sendMessage(chatId, {
         text: String(text),
-        title: 'AMON-XMD',
-        subtitle: '',
-        footer: '©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 𝐀ᴍᴏɴ 𝐃ᴇᴠ ・ 𝐀𝐌𝐎𝐍-𝐗𝐌𝐃',
-        interactiveButtons: [{ name: 'inapp_signup', buttonParamsJson: '{}' }],
         ...options
       });
     } catch (e) {

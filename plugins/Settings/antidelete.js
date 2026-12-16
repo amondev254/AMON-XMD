@@ -37,7 +37,7 @@ export default async (context) => {
         await client.sendMessage(m.chat, { react: { text: '✅', key: m.reactKey } });
         return await client.sendMessage(
           m.chat,
-          { text: formatStylishReply("ANTIDELETE", `Antidelete ${value.toUpperCase()} activated! ${action ? 'No one\'s erasing shit on my watch, king!' : 'Deletions are free to slide, you\'re not worth catching.'}\n▸ \n▸ 📌 Usage: ${prefix}antidelete on | ${prefix}antidelete off`) },
+          { text: formatStylishReply("ANTIDELETE", `Antidelete ${value.toUpperCase()} activated! ${action ? 'Deleted messages are now caught. AMON-XMD sees everything. ⚡' : 'Deleted messages will now stay gone.'}\n▸ \n▸ 📌 Usage: ${prefix}antidelete on | ${prefix}antidelete off`) },
           { ad: true }
         );
       }
@@ -50,7 +50,7 @@ export default async (context) => {
     await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
       await client.sendMessage(
         m.chat,
-        { text: formatStylishReply("ANTIDELETE", "Shit broke, couldn't mess with antidelete. Database or something's fucked. Try later.") },
+        { text: formatStylishReply("ANTIDELETE", "Could not update antidelete. Try again later.") },
         { ad: true }
       );
     }

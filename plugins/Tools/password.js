@@ -1,4 +1,3 @@
-import { generateWAMessageFromContent, proto } from '@whiskeysockets/baileys';
   
   export default {
       name: 'password',
@@ -16,23 +15,8 @@ import { generateWAMessageFromContent, proto } from '@whiskeysockets/baileys';
 ▸ 🔐 Length: ${len} chars\n▸
 ▸ ${pass}\n▸
 ▸ Save it. I won't regenerate it for you.\n╰✦❖━━━━━━━━━━━━━━━\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 𝐀ᴍᴏɴ 𝐃ᴇᴠ ・ 𝐀𝐌𝐎𝐍-𝐗𝐌𝐃`;
-          try {
-              const msg = await generateWAMessageFromContent(m.chat, proto.Message.fromObject({
-                  interactiveMessage: {
-                      body: { text: resultText },
-                      footer: { text: '' },
-                      nativeFlowMessage: {
-                          buttons: [{ name: 'cta_copy', buttonParamsJson: JSON.stringify({ display_text: '📋 Copy Password', copy_code: pass }) }],
-                          messageParamsJson: ''
-                      }
-                  }
-              }), { userJid: client.user.id });
-              await client.sendMessage(m.chat, { react: { text: '✅', key: m.reactKey } });
-
-              await client.relayMessage(m.chat, msg.message, { messageId: msg.key.id });
-          } catch {
-              await client.sendMessage(m.chat, { text: resultText });
-          }
+          await client.sendMessage(m.chat, { react: { text: '✅', key: m.reactKey } });
+          await client.sendMessage(m.chat, { text: resultText });
       }
   };
   

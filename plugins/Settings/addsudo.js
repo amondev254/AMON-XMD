@@ -61,8 +61,8 @@ export default async (context) => {
         if (sudoUsers.includes(numberToAdd)) {
             await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
             return sendInteractive(client, m, `╭❖✦〔 ᴀᴅᴅ ꜱᴜᴅᴏ 〕✦❖
-▸ Already a sudo user, you clueless twit!
-▸ ${numberToAdd} is already in the elite ranks.
+▸ That user is already a sudo user.
+▸ ${numberToAdd} is already on the sudo list.
 ╰✦❖━━━━━━━━━━━━━━━
 > ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 𝐀ᴍᴏɴ 𝐃ᴇᴠ ・ 𝐀𝐌𝐎𝐍-𝐗𝐌𝐃`);
         }
@@ -70,8 +70,8 @@ export default async (context) => {
         await addSudoUser(numberToAdd);
         await client.sendMessage(m.chat, { react: { text: '✅', key: m.reactKey } });
         return sendInteractive(client, m, `╭❖✦〔 ᴀᴅᴅ ꜱᴜᴅᴏ 〕✦❖
-▸ Bow down!
-▸ ${numberToAdd} is now a Sudo King!
+▸ Access granted. ⚡
+▸ ${numberToAdd} is now a sudo user.
 ╰✦❖━━━━━━━━━━━━━━━
 > ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 𝐀ᴍᴏɴ 𝐃ᴇᴠ ・ 𝐀𝐌𝐎𝐍-𝐗𝐌𝐃`);
     });

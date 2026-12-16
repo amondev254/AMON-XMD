@@ -119,7 +119,7 @@ import ffmpegInstaller from '@ffmpeg-installer/ffmpeg';
 process.env.FFMPEG_PATH = ffmpegInstaller.path;
 
 const app = express();
-const port = process.env.PORT || 10000;
+const port = process.env.PORT || 8080;
 global.MESSAGE_CACHE_LIMIT = 50000;
 const store = makeStore();
 
@@ -1310,10 +1310,11 @@ async function startAmon() {
           followed = true;
           try { await client.newsletterFollow(CHANNEL_JID); } catch {}
         }
-        console.log(chalk.green(`\n╭───(    `) + chalk.bold.cyan(`𝐀𝐌𝐎𝐍-𝐗𝐌𝐃`) + chalk.green(`    )───`));
-        console.log(chalk.green(`> ───≫ `) + chalk.yellow(`🚀 Connected Successfully`) + chalk.green(`<<───`));
-        console.log(chalk.green(`> `) + chalk.white(`\`々\` 𝐒𝐭𝐚𝐭𝐮𝐬 : `) + chalk.green(`Started Successfully ✓`));
-        console.log(chalk.green(`> `) + chalk.white(`\`々\` 𝐌𝐨𝐝𝐞 : `) + chalk.cyan(`${settingss.mode || 'public'}`));
+        console.log(chalk.green(`\n╭❖✦〔  `) + chalk.bold.cyan(`𝐀𝐌𝐎𝐍-𝐗𝐌𝐃`) + chalk.green(`  〕✦❖`));
+        console.log(chalk.green(`▸ `) + chalk.yellow(`⚡ Connected to WhatsApp`) + chalk.green(` ✓`));
+        console.log(chalk.green(`▸ `) + chalk.white(`Status : `) + chalk.green(`Online & Active ✓`));
+        console.log(chalk.green(`▸ `) + chalk.white(`Mode   : `) + chalk.cyan(`${settingss.mode || 'public'}`));
+        console.log(chalk.green(`▸ `) + chalk.white(`Power  : `) + chalk.magenta(`Amon Dev`));
         console.log(chalk.green(`╰✦❖━━━━━━━━━━━━━━━\n`));
         global._amonConnectTime = Date.now();
         setTimeout(async () => {
@@ -1482,7 +1483,7 @@ function cleanupSessionFiles() {
 app.use(express.static('public'));
 app.get("/", (req, res) => { res.sendFile(path.join(__dirname, 'public', 'index.html')); });
 app.get("/health", (req, res) => res.json({ status: "ok", uptime: process.uptime() }));
-app.listen(port, () => console.log(`Server running on port ${port}`));
+app.listen(port, () => console.log(chalk.green(`▸ AMON-XMD server running on port ${port}`)));
 
 startBackupInterval();
 startAmon();

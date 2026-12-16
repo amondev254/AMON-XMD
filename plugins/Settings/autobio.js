@@ -37,7 +37,7 @@ export default async (context) => {
         await client.sendMessage(m.chat, { react: { text: '✅', key: m.reactKey } });
         return await client.sendMessage(
           m.chat,
-          { text: formatStylishReply("AUTOBIO", `Autobio ${value.toUpperCase()} activated! ${action ? 'Bot\'s flexing status updates every 10 seconds, bow down!' : 'No more status flexing, you\'re not worth it.'}\n▸ \n▸ 📌 Usage: ${prefix}autobio on | ${prefix}autobio off`) },
+          { text: formatStylishReply("AUTOBIO", `Autobio ${value.toUpperCase()} activated! ${action ? 'Status updates now refresh every 10 seconds. ⚡' : 'Auto status updates are now off.'}\n▸ \n▸ 📌 Usage: ${prefix}autobio on | ${prefix}autobio off`) },
           { ad: true }
         );
       }
@@ -50,7 +50,7 @@ export default async (context) => {
     await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
       await client.sendMessage(
         m.chat,
-        { text: formatStylishReply("AUTOBIO", "Shit broke, couldn't mess with autobio. Database or something's fucked. Try later.") },
+        { text: formatStylishReply("AUTOBIO", "Could not update autobio. Try again later.") },
         { ad: true }
       );
     }

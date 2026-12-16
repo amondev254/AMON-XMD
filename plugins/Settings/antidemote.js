@@ -38,7 +38,7 @@ export default async (context) => {
 
       await updateGroupSetting(jid, 'antidemote', action);
       await client.sendMessage(m.chat, { react: { text: '✅', key: m.reactKey } });
-      return await client.sendMessage(m.chat, { text: formatStylishReply("ANTIDEMOTE", `Antidemote ${value.toUpperCase()}!\n▸ Demotions are under my watch, king!\n▸ \n▸ 📌 Usage: ${prefix}antidemote on | ${prefix}antidemote off`) });
+      return await client.sendMessage(m.chat, { text: formatStylishReply("ANTIDEMOTE", `Antidemote ${value.toUpperCase()}!\n▸ Demotions are now protected. ⚡\n▸ \n▸ 📌 Usage: ${prefix}antidemote on | ${prefix}antidemote off`) });
     }
 
           await client.sendMessage(m.chat, { react: { text: '📋', key: m.reactKey } });

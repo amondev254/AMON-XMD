@@ -49,7 +49,7 @@ export default async (context) => {
     await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
       console.error('Autolike command error:', error);
       await client.sendMessage(m.chat, {
-        text: fmtMsg('Failed to update autolike. Database might be drunk.')
+        text: fmtMsg('Failed to update autolike. Try again later.')
       });
     }
   });

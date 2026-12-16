@@ -41,7 +41,7 @@ async function sendResult(client, m, lines, reportId) {
                     }
                 }
             }), { userJid: client.user?.id });
-            await client.relayMessage(m.chat, ctaMsg.message, { messageId: ctaMsg.key.id });
+            throw new Error('plain-fallback');
             return;
         } catch {}
     }

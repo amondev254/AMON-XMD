@@ -21,7 +21,7 @@ export default async (context) => {
     if (!isBotAdmin) {
       await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
       return sendInteractive(client, m, `╭❖✦〔 ᴇƦƦᴏƦ 〕✦❖
-▸ I'm not admin, dipshit.\n▸ Promote me or stop wasting\n▸ my time.\n╰✦❖━━━━━━━━━━━━━━━\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 𝐀ᴍᴏɴ 𝐃ᴇᴠ ・ 𝐀𝐌𝐎𝐍-𝐗𝐌𝐃`);
+▸ I need admin rights first.\n▸ Promote me, then try again.\n╰✦❖━━━━━━━━━━━━━━━\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 𝐀ᴍᴏɴ 𝐃ᴇᴠ ・ 𝐀𝐌𝐎𝐍-𝐗𝐌𝐃`);
     }
 
     const responseList = await client.groupRequestParticipantsList(m.chat);

@@ -38,7 +38,7 @@ export default async (context) => {
 
       await updateGroupSetting(jid, 'antipromote', action);
       await client.sendMessage(m.chat, { react: { text: '✅', key: m.reactKey } });
-      return await client.sendMessage(m.chat, { text: formatStylishReply("ANTIPROMOTE", `Antipromote ${value.toUpperCase()}!\n▸ Promotions are under my control, king!\n▸ \n▸ 📌 Usage: ${prefix}antipromote on | ${prefix}antipromote off`) });
+      return await client.sendMessage(m.chat, { text: formatStylishReply("ANTIPROMOTE", `Antipromote ${value.toUpperCase()}!\n▸ Promotions are now protected. ⚡\n▸ \n▸ 📌 Usage: ${prefix}antipromote on | ${prefix}antipromote off`) });
     }
 
           await client.sendMessage(m.chat, { react: { text: '📋', key: m.reactKey } });

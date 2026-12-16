@@ -1,7 +1,7 @@
 export default {
   name: 'del',
   aliases: ['delete', 'd'],
-  description: 'Deletes the replied-to or quoted message, you lazy fuck',
+  description: 'Deletes the replied-to or quoted message',
   run: async (context) => {
     const { client, m, botname } = context;
     await client.sendMessage(m.chat, { react: { text: '⌛', key: m.reactKey } });

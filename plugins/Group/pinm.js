@@ -1,6 +1,4 @@
-import { getDeviceMode } from '../../lib/deviceMode.js';
 import { sendInteractive } from '../../lib/sendInteractive.js';
-import { ButtonV2 } from '@whiskeysockets/baileys';
 
 if (!global._amonPinPending) global._amonPinPending = new Map();
 
@@ -29,21 +27,7 @@ const fmt = (msg) => `╭❖✦〔 ᴘꞮɴ ᴍᴇꜱꜱᴀɢᴇ 〕✦❖\n▸ 
 async function sendPinButtons(client, m, prefix) {
     const p = prefix || '.';
     const bodyText = fmt(`How long should it stay pinned?\n\n▸ Use: ${p}pinm 24h / ${p}pinm 7d / ${p}pinm 30d`);
-    const _dev = await getDeviceMode();
-    if (_dev === 'ios') {
-        return sendInteractive(client, m, bodyText);
-    }
-    try {
-        const btnV2 = new ButtonV2(client);
-        btnV2.setBody(bodyText)
-
-            .addButton('⏱️ 24 Hours', `${p}pinm 24h`)
-            .addButton('📅 7 Days', `${p}pinm 7d`)
-            .addButton('🗓️ 30 Days', `${p}pinm 30d`);
-        await btnV2.send(m.chat, { userJid: client.user?.id || '' });
-    } catch {
-        await sendInteractive(client, m, bodyText);
-    }
+    return sendInteractive(client, m, bodyText);
 }
 
 export default {

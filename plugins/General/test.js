@@ -9,14 +9,14 @@ const __dirname = dirname(__filename);
 export default {
   name: 'test',
   aliases: ['tst', 'testcmd'],
-  description: 'Sends a test voice note to check if you\'re worthy',
+  description: 'Sends a test voice note',
   run: async (context) => {
     const { client, m, botname, text } = context;
 
     if (text) {
       await client.sendMessage(m.chat, { react: { text: '⌛', key: m.reactKey } });
       return client.sendMessage(m.chat, { text: `╭❖✦〔 ᴇʀʀᴏʀ 〕✦❖
-▸ Yo, @${m.sender.split('@')[0].split(':')[0]}, what's this extra\n▸ garbage? Just say .test, you clown.\n╰✦❖━━━━━━━━━━━━━━━\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 𝐀ᴍᴏɴ 𝐃ᴇᴠ ・ 𝐀𝐌𝐎𝐍-𝐗𝐌𝐃` }, { mentions: [m.sender] });
+▸ Use *.test* with no extra text.\n╰✦❖━━━━━━━━━━━━━━━\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 𝐀ᴍᴏɴ 𝐃ᴇᴠ ・ 𝐀𝐌𝐎𝐍-𝐗𝐌𝐃` }, { mentions: [m.sender] });
     }
 
     try {
@@ -45,7 +45,7 @@ export default {
       } else {
         console.error('❌ Audio file not found at any of the following paths:', possibleAudioPaths);
         await sendInteractive(client, m, `╭❖✦〔 ꜰᴀɪʟᴇᴅ 〕✦❖
-▸ Shit, couldn't find test.mp3 in\n▸ AmonDev/. Fix your files, you slacker.\n╰✦❖━━━━━━━━━━━━━━━\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 𝐀ᴍᴏɴ 𝐃ᴇᴠ ・ 𝐀𝐌𝐎𝐍-𝐗𝐌𝐃`);
+▸ Could not find test.mp3 in AmonDev/. Check the file.\n╰✦❖━━━━━━━━━━━━━━━\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 𝐀ᴍᴏɴ 𝐃ᴇᴠ ・ 𝐀𝐌𝐎𝐍-𝐗𝐌𝐃`);
       }
     } catch (error) {
     await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});

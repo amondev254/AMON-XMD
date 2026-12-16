@@ -1,27 +1,12 @@
 import middleware from '../../utils/botUtil/middleware.js';
-import { getDeviceMode } from '../../lib/deviceMode.js';
 import { sendInteractive } from '../../lib/sendInteractive.js';
-import { ButtonV2 } from '@whiskeysockets/baileys';
 
 const H = (title) => `╭❖✦〔 ${title} 〕✦❖\n├`;
 const F = `╰✦❖━━━━━━━━━━━━━━━\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 𝐀ᴍᴏɴ 𝐃ᴇᴠ ・ 𝐀𝐌𝐎𝐍-𝐗𝐌𝐃`;
 const box = (title, lines) => `${H(title)}\n${lines.map(l => `▸ ${l}`).join('\n')}\n▸\n${F}`;
 
 async function sendSelectButtons(client, m, fq, bodyText, title, rows) {
-    const _dev = await getDeviceMode();
-    if (_dev === 'ios') {
-        return client.sendMessage(m.chat, { text: bodyText });
-    }
-    try {
-        const btnV2 = new ButtonV2(client);
-        btnV2.setBody(bodyText).setFooter('> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 𝐀ᴍᴏɴ 𝐃ᴇᴠ ・ 𝐀𝐌𝐎𝐍-𝐗𝐌𝐃');
-        for (const row of rows.slice(0, 3)) {
-            btnV2.addButton(row.header || row.title, row.id);
-        }
-        await btnV2.send(m.chat, { userJid: client.user?.id || '' });
-    } catch {
-        await client.sendMessage(m.chat, { text: bodyText });
-    }
+    await client.sendMessage(m.chat, { text: bodyText });
 }
 
 export default [

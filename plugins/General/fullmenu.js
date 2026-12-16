@@ -1,9 +1,8 @@
 import { DateTime } from 'luxon';
+import { getDeviceMode } from '../../lib/deviceMode.js';
 import fs from 'fs';
 import path from 'path';
 import { getSettings } from '../../lib/fastSettings.js';
-import { getDeviceMode } from '../../lib/deviceMode.js';
-import { ButtonV2 } from '@whiskeysockets/baileys';
 
 export default {
   name: 'fullmenu',
@@ -120,17 +119,15 @@ export default {
       return;
     }
 
-    try {
-      const btnV2 = new ButtonV2(client);
-      btnV2.setBody(`╭❖✦〔 Ǫᴜɪᴄᴋ ɴᴀᴠ 〕✦❖\n▸ Tap a category to jump to it\n╰✦❖━━━━━━━━━━━━━━━`)
-          .setFooter('> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 𝐀ᴍᴏɴ 𝐃ᴇᴠ ・ 𝐀𝐌𝐎𝐍-𝐗𝐌𝐃')
-          .addButton('📜 General', `${effectivePrefix}generalmenu`)
-          .addButton('🛠️ Settings', `${effectivePrefix}settingsmenu`)
-          .addButton('👥 Groups', `${effectivePrefix}groupmenu`);
-      await btnV2.send(m.chat, { userJid: client.user?.id || '', mentions: [m.sender] });
-      await client.sendMessage(m.chat, { react: { text: '✅', key: m.reactKey } });
-    } catch {
-      await client.sendMessage(m.chat, { react: { text: '✅', key: m.reactKey } });
-    }
+    await client.sendMessage(m.chat, {
+      text: `╭❖✦〔 Ǫᴜɪᴄᴋ ɴᴀᴠ 〕✦❖
+▸ ${effectivePrefix}generalmenu — General
+▸ ${effectivePrefix}settingsmenu — Settings
+▸ ${effectivePrefix}groupmenu — Groups
+╰✦❖━━━━━━━━━━━━━━━
+> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 𝐀ᴍᴏɴ 𝐃ᴇᴠ ・ 𝐀𝐌𝐎𝐍-𝐗𝐌𝐃`,
+      mentions: [m.sender]
+    });
+    await client.sendMessage(m.chat, { react: { text: '✅', key: m.reactKey } });
   }
 };

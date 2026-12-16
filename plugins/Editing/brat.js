@@ -11,7 +11,7 @@ import { sendInteractive } from '../../lib/sendInteractive.js';
 export default {
     name: 'brat',
     aliases: ['bratsticker', 'brattext'],
-    description: 'Makes brat stickers for your attention-seeking ass',
+    description: 'Makes brat stickers',
     run: async (context) => {
         const { client, m, prefix, packname, author } = context;
         await client.sendMessage(m.chat, { react: { text: '⌛', key: m.reactKey } });
@@ -22,7 +22,7 @@ export default {
             await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } });
             return sendInteractive(client, m, `╭❖✦〔 ʙƦᴀᴛ 〕✦❖
 ▸ Please add some text, @${m.sender.split('@')[0]}!
-▸ Example: ${prefix}brat i'm a dumbass
+▸ Example: ${prefix}brat hello world
 ╰✦❖━━━━━━━━━━━━━━━
 > ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 𝐀ᴍᴏɴ 𝐃ᴇᴠ ・ 𝐀𝐌𝐎𝐍-𝐗𝐌𝐃`, { mentions: [m.sender] });
         }

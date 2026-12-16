@@ -1,7 +1,5 @@
 import ownerMiddleware from '../../utils/botUtil/Ownermiddleware.js';
-import { getDeviceMode } from '../../lib/deviceMode.js';
 import { sendInteractive } from '../../lib/sendInteractive.js';
-import { ButtonV2 } from '@whiskeysockets/baileys';
 
 export default async (context) => {
     await ownerMiddleware(context, async () => {
@@ -24,25 +22,8 @@ export default async (context) => {
             }
         }
 
-        const bodyText = fmt(`Who can call you?\n\n▸ ${prefix}callprivacy all\n▸ ${prefix}callprivacy known\n▸ ${prefix}callprivacy none`);
-        const _devMode = await getDeviceMode();
-        if (_devMode === 'ios') {
-            await client.sendMessage(m.chat, { react: { text: '📋', key: m.reactKey } });
-            return await sendInteractive(client, m, bodyText);
-        }
-
-        try {
-            const btnV2 = new ButtonV2(client);
-            btnV2.setBody(bodyText)
-
-                .addButton('All ✅', `${prefix}callprivacy all`)
-                .addButton('Known 👥', `${prefix}callprivacy known`)
-                .addButton('None 🚫', `${prefix}callprivacy none`);
-            await btnV2.send(m.chat, { userJid: client.user?.id || '' });
-            await client.sendMessage(m.chat, { react: { text: '✅', key: m.reactKey } });
-        } catch {
-            await sendInteractive(client, m, bodyText);
-            await client.sendMessage(m.chat, { react: { text: '✅', key: m.reactKey } });
-        }
+        const bodyText = fmt(`Who can call you?\n\n▸ ${prefix}callprivacy all\n▸ ${prefix}callprivacy known\n▸ ${prefix}callprivacy none`); 
+        await client.sendMessage(m.chat, { react: { text: '📋', key: m.reactKey } });
+        await client.sendMessage(m.chat, { text: bodyText });
     });
 };

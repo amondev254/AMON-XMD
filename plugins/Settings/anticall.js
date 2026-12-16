@@ -51,7 +51,7 @@ export default async (context) => {
     await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
       await client.sendMessage(
         m.chat,
-        { text: formatStylishReply("ANTICALL", "Shit broke, couldn't update anticall. Database or something's fucked. Try later.") },
+        { text: formatStylishReply("ANTICALL", "Could not update anticall. Try again later.") },
         { ad: true }
       );
     }

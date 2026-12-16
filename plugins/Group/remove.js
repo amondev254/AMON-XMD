@@ -94,7 +94,7 @@ export default {
         await client.sendMessage(m.chat, { react: { text: '✅', key: m.reactKey } });
         await client.sendMessage(m.chat, {
           text: `╭❖✦〔 ᴋꞮᴄᴋᴇᴅ 〕✦❖
-▸ ${picked?.label || '@' + targetJid.split('@')[0]} got yeeted out.\n▸ Good riddance, trash.\n╰✦❖━━━━━━━━━━━━━━━\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 𝐀ᴍᴏɴ 𝐃ᴇᴠ ・ 𝐀𝐌𝐎𝐍-𝐗𝐌𝐃`,
+▸ ${picked?.label || '@' + targetJid.split('@')[0]} was removed from the group.\n╰✦❖━━━━━━━━━━━━━━━\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 𝐀ᴍᴏɴ 𝐃ᴇᴠ ・ 𝐀𝐌𝐎𝐍-𝐗𝐌𝐃`,
           mentions: [targetJid]
         });
       } catch (error) {

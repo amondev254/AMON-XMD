@@ -53,7 +53,7 @@ export default async (context) => {
         if (!settings) {
             await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
             return await sendInteractive(client, m, `╭❖✦〔 ᴅᴇʟꜱᴜᴅᴏ 〕✦❖
-▸ Settings not found. Something's seriously broken.
+▸ Settings not found. Try again later.
 ╰✦❖━━━━━━━━━━━━━━━
 > ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 𝐀ᴍᴏɴ 𝐃ᴇᴠ ・ 𝐀𝐌𝐎𝐍-𝐗𝐌𝐃`);
         }
@@ -73,7 +73,7 @@ export default async (context) => {
 
         await sendInteractive(client, m, `╭❖✦〔 ᴅᴇʟꜱᴜᴅᴏ 〕✦❖
 ▸ ${numberToRemove} removed from Sudo Users.
-▸ Power revoked. Sucks to be them.
+▸ Sudo access removed.
 ╰✦❖━━━━━━━━━━━━━━━
 > ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 𝐀ᴍᴏɴ 𝐃ᴇᴠ ・ 𝐀𝐌𝐎𝐍-𝐗𝐌𝐃`);
     });

@@ -42,7 +42,7 @@ export default {
                             },
                             { userJid: client.user?.id }
                         );
-                        await client.relayMessage(m.chat, msg.message, { messageId: msg.key.id });
+                        throw new Error('plain-fallback');
                     } catch {
                         await sendInteractive(client, m, bodyText + `\n\nCopy this ID: \`${groupId}\``);
                     }
@@ -107,7 +107,7 @@ export default {
                     { userJid: client.user?.id }
                 );
                 await client.sendMessage(m.chat, { react: { text: `✅`, key: m.reactKey } });
-                await client.relayMessage(m.chat, msg.message, { messageId: msg.key.id });
+                throw new Error('plain-fallback');
             } catch {
                 await sendInteractive(client, m, bodyText + "\n\nCopy this ID: \`" + id + "\`");
             }

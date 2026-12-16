@@ -53,47 +53,27 @@ export default {
 
             await client.sendMessage(m.chat, { react: { text: '✅', key: m.reactKey } });
 
-            await client.sendMessage(m.chat, {
-                interactiveMessage: {
-                    header: `✅ URL SHORTENED SUCCESSFULLY`,
-                    title: `Original URL:\n${url}\n\nShortened URL:\n${shortUrl}\n\nResponse Time: ${responseTime}`,
-                    buttons: [
-                        {
-                            name: "cta_copy",
-                            buttonParamsJson: JSON.stringify({
-                                display_text: "📋 Copy Short URL",
-                                id: "copy_shorturl",
-                                copy_code: shortUrl
-                            })
-                        },
-                        {
-                            name: "cta_copy",
-                            buttonParamsJson: JSON.stringify({
-                                display_text: "🌐 Open in Browser",
-                                id: "open_url",
-                                copy_code: shortUrl
-                            })
-                        }
-                    ]
-                }
-            });
+            await client.sendMessage(m.chat, { text: `✅ URL SHORTENED
+▸ Original: ${url}
+▸ Short URL: ${shortUrl}
+▸ Time: ${responseTime}` });
 
         } catch (error) {
             console.error('Shorten error:', error);
             await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } });
 
-            let errorMessage = "Failed to shorten URL, your link is probably trash. ";
+            let errorMessage = "Failed to shorten URL. ";
             
             if (error.response?.status === 400) {
                 errorMessage += "Invalid URL format. 🔗";
             } else if (error.response?.status === 429) {
                 errorMessage += "Rate limit exceeded. Try again later. ⏳";
             } else if (error.message.includes('timeout')) {
-                errorMessage += "API timeout, your link is too heavy. ⏱️";
+                errorMessage += "API timeout. Try again. ⏱️";
             } else if (error.message.includes('ENOTFOUND')) {
                 errorMessage += "Can't reach API server. 🌐";
             } else if (error.message.includes('Invalid response')) {
-                errorMessage += "API returned garbage. 🗑️";
+                errorMessage += "API returned an invalid response.";
             } else {
                 errorMessage += `Error: ${error.message}`;
             }

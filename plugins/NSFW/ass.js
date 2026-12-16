@@ -18,7 +18,7 @@ export default async (context) => {
         await client.sendMessage(m.chat, {
             image: { url: data.message },
             caption: `╭❖✦〔 ɴꜱꜰᴡ 〕✦❖
-▸ Type: ass\n▸ Here you go, you degenerate.\n╰✦❖━━━━━━━━━━━━━━━\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 𝐀ᴍᴏɴ 𝐃ᴇᴠ ・ 𝐀𝐌𝐎𝐍-𝐗𝐌𝐃`
+▸ Type: ass\n▸ Here is your image. ⚡\n╰✦❖━━━━━━━━━━━━━━━\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 𝐀ᴍᴏɴ 𝐃ᴇᴠ ・ 𝐀𝐌𝐎𝐍-𝐗𝐌𝐃`
         });
 
     } catch (error) {

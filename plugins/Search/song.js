@@ -21,7 +21,7 @@ export default async (context) => {
   const { videos } = await yts(text);
   if (!videos || videos.length === 0) {
     await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
-    return sendInteractive(client, m, formatStylishReply("No songs found, you got shit taste. 😕 Try something else."));
+    return sendInteractive(client, m, formatStylishReply("No songs found. Try a different search."));
   }
 
   const song = videos[0];

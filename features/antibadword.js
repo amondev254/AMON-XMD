@@ -105,7 +105,7 @@ export default async (client, m) => {
             try {
                 await client.groupParticipantsUpdate(m.chat, [sender], 'remove');
                 await client.sendMessage(m.chat, {
-                    text: fmt(`🚨 @${username} KICKED!\n▸ Reason: 🤬 Bad language\n▸ Kick mode — zero tolerance. 😈`),
+                    text: fmt(`🚨 @${username} KICKED!\n▸ Reason: 🤬 Bad language\n▸ Kick mode — zero tolerance. ⚡`),
                     mentions: [sender]
                 });
             } catch {}
@@ -120,14 +120,14 @@ export default async (client, m) => {
             await resetWarn(m.chat, username);
             try { await client.groupParticipantsUpdate(m.chat, [sender], 'remove'); } catch {}
             await client.sendMessage(m.chat, {
-                text: fmt(`🚨 @${username} KICKED!\n▸ Reason: 🤬 Bad language\n▸ Warns: ${newCount}/${MAX_WARNS}\n▸ That's it. Get out. 😈\n▸ Warn count wiped clean.`),
+                text: fmt(`🚨 @${username} KICKED!\n▸ Reason: 🤬 Bad language\n▸ Warns: ${newCount}/${MAX_WARNS}\n▸ Warn limit reached. User removed. ⚡\n▸ Warn count wiped clean.`),
                 mentions: [sender]
             });
             return;
         }
 
         await client.sendMessage(m.chat, {
-            text: fmt(`⚠️ @${username}, warned!\n▸ Reason: 🤬 Bad language\n▸ Message deleted.\n▸ Warns: ${newCount}/${MAX_WARNS}\n▸ ${remaining} more and you're GONE. 😈`),
+            text: fmt(`⚠️ @${username}, warned!\n▸ Reason: 🤬 Bad language\n▸ Message deleted.\n▸ Warns: ${newCount}/${MAX_WARNS}\n▸ ${remaining} more and you will be removed. ⚡`),
             mentions: [sender]
         });
     } catch (err) {

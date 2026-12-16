@@ -1,7 +1,5 @@
 import ownerMiddleware from '../../utils/botUtil/Ownermiddleware.js';
-import { getDeviceMode } from '../../lib/deviceMode.js';
 import { sendInteractive } from '../../lib/sendInteractive.js';
-import { ButtonV2 } from '@whiskeysockets/baileys';
 
 export default async (context) => {
     await ownerMiddleware(context, async () => {
@@ -24,25 +22,8 @@ export default async (context) => {
             }
         }
 
-        const bodyText = fmt(`Who can add you to groups?\n\n▸ ${prefix}groupadd all\n▸ ${prefix}groupadd contacts\n▸ ${prefix}groupadd contact_blacklist\n▸ ${prefix}groupadd none`);
-        const _devMode = await getDeviceMode();
-        if (_devMode === 'ios') {
-            await client.sendMessage(m.chat, { react: { text: '📋', key: m.reactKey } });
-            return await sendInteractive(client, m, bodyText);
-        }
-
-        try {
-            const btnV2 = new ButtonV2(client);
-            btnV2.setBody(bodyText)
-
-                .addButton('All ✅', `${prefix}groupadd all`)
-                .addButton('Contacts 👥', `${prefix}groupadd contacts`)
-                .addButton('None ❌', `${prefix}groupadd none`);
-            await btnV2.send(m.chat, { userJid: client.user?.id || '' });
-            await client.sendMessage(m.chat, { react: { text: '✅', key: m.reactKey } });
-        } catch {
-            await sendInteractive(client, m, bodyText);
-            await client.sendMessage(m.chat, { react: { text: '✅', key: m.reactKey } });
-        }
+        const bodyText = fmt(`Who can add you to groups?\n\n▸ ${prefix}groupadd all\n▸ ${prefix}groupadd contacts\n▸ ${prefix}groupadd contact_blacklist\n▸ ${prefix}groupadd none`); 
+        await client.sendMessage(m.chat, { react: { text: '📋', key: m.reactKey } });
+        await client.sendMessage(m.chat, { text: bodyText });
     });
 };

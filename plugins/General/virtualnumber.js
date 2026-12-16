@@ -1,7 +1,6 @@
 import axios from 'axios';
 import { generateWAMessageFromContent } from '@whiskeysockets/baileys';
 import { sendInteractive } from '../../lib/sendInteractive.js';
-import { ButtonV2 } from '@whiskeysockets/baileys';
 
 const THUMB = 'https://img2.pixhost.to/images/9055/745533062_rafaofficial.jpg';
 const API_BASE = 'https://api.synoxcloud.xyz';
@@ -50,18 +49,13 @@ const sendGachaResult = async (client, m, nomor, negara, bendera, prefix) => {
             },
             { userJid: client.user?.id }
         );
-        await client.relayMessage(m.chat, msg.message, { messageId: msg.key.id });
+        throw new Error('plain-fallback');
         return;
     } catch {}
 
-    const btnV2 = new ButtonV2(client);
-    btnV2.setBody(title)
-        .setFooter('> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 𝐀ᴍᴏɴ 𝐃ᴇᴠ ・ 𝐀𝐌𝐎𝐍-𝐗𝐌𝐃')
-        .setThumbnail(THUMB)
-        .addButton('🔄 Generate New', `${prefix}virtualnumber`)
-        .addButton('💬 Check OTP', `${prefix}virtualnumber otp ${nomor}`);
-
-    await btnV2.send(m.chat, { userJid: client.user.id, quoted: m });
+    await client.sendMessage(m.chat, { text: `${title}
+▸ ${prefix}virtualnumber — Generate new
+▸ ${prefix}virtualnumber otp ${nomor} — Check OTP` });
 };
 
 const sendOtpResult = async (client, m, nomor, resData, prefix) => {
@@ -80,14 +74,9 @@ const sendOtpResult = async (client, m, nomor, resData, prefix) => {
         title += `\n\n_No new OTPs received yet._`;
     }
 
-    const btnV2 = new ButtonV2(client);
-    btnV2.setBody(title)
-        .setFooter('> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 𝐀ᴍᴏɴ 𝐃ᴇᴠ ・ 𝐀𝐌𝐎𝐍-𝐗𝐌𝐃')
-        .setThumbnail(THUMB)
-        .addButton('🔄 Re-check OTP', `${prefix}virtualnumber otp ${nomor}`)
-        .addButton('🆕 New Number', `${prefix}virtualnumber`);
-    
-    await btnV2.send(m.chat, { userJid: client.user.id, quoted: m });
+    await client.sendMessage(m.chat, { text: `${title}
+▸ ${prefix}virtualnumber otp ${nomor} — Re-check OTP
+▸ ${prefix}virtualnumber — New number` });
 };
 
 export default {

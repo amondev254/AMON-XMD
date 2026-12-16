@@ -99,7 +99,7 @@ export default {
         const desc =
             normalised === 'off'    ? 'Anti-Bot *DISABLED ❌*\n▸ Bots are now allowed in this group.' :
             normalised === 'warn'   ? 'Anti-Bot set to *WARN ⚠️*\n▸ First offence → warning.\n▸ Repeat → kicked. 🤖❌' :
-                                     'Anti-Bot set to *REMOVE 🚫*\n▸ Any bot detected is kicked instantly.\n▸ No second chances. 😈';
+                                     'Anti-Bot set to *REMOVE 🚫*\n▸ Any bot detected is kicked instantly.\n▸ No second chances. ⚡';
         return sendInteractive(client, m, fmt(desc));
     }
 };

@@ -1,7 +1,6 @@
 import { getGroupSettings, updateGroupSetting } from '../../database/config.js';
-import middleware from '../../utils/botUtil/middleware.js';
 import { getDeviceMode } from '../../lib/deviceMode.js';
-import { ButtonV2 } from '@whiskeysockets/baileys';
+import middleware from '../../utils/botUtil/middleware.js';
 
 export default async (context) => {
     await middleware(context, async () => {
@@ -46,18 +45,8 @@ export default async (context) => {
                 return await client.sendMessage(m.chat, { text: bodyText });
             }
 
-            try {
-                const btnV2 = new ButtonV2(client);
-                btnV2.setBody(bodyText)
-
-                    .addButton('𝐎𝐍', `${prefix}goodbye on`)
-                    .addButton('𝐎𝐅𝐅', `${prefix}goodbye off`);
-                await btnV2.send(m.chat, { userJid: client.user?.id || '' });
-                await client.sendMessage(m.chat, { react: { text: '✅', key: m.reactKey } });
-            } catch {
-                await client.sendMessage(m.chat, { text: bodyText });
-                await client.sendMessage(m.chat, { react: { text: '✅', key: m.reactKey } });
-            }
+            await client.sendMessage(m.chat, { text: bodyText });
+            await client.sendMessage(m.chat, { react: { text: '✅', key: m.reactKey } });
         } catch (error) {
             await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
             console.error('AMON-XMD: Error in goodbye.js:', error);

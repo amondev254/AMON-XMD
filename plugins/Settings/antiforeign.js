@@ -47,7 +47,7 @@ export default async (context) => {
         if (_ON.has(value) || _OFF.has(value)) {
         if (!isBotAdmin) {
           await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
-          return await client.sendMessage(m.chat, { text: formatStylishReply("ANTIFOREIGN", "Make me an admin first, you clown. Can't touch antiforeign without juice.") });
+          return await client.sendMessage(m.chat, { text: formatStylishReply("ANTIFOREIGN", "Make me an admin first to use antiforeign.") });
         }
 
         const action = _ON.has(value);
@@ -59,7 +59,7 @@ export default async (context) => {
 
         await updateGroupSetting(jid, 'antiforeign', action);
         await client.sendMessage(m.chat, { react: { text: '✅', key: m.reactKey } });
-        return await client.sendMessage(m.chat, { text: formatStylishReply("ANTIFOREIGN", `Antiforeign's now ${value.toUpperCase()}. Foreigners better watch out or get yeeted!\n▸ \n▸ 📌 Usage: ${prefix}antiforeign on | ${prefix}antiforeign off`) });
+        return await client.sendMessage(m.chat, { text: formatStylishReply("ANTIFOREIGN", `Antiforeign is now ${value.toUpperCase()}. ⚡\n▸ \n▸ 📌 Usage: ${prefix}antiforeign on | ${prefix}antiforeign off`) });
       }
 
           await client.sendMessage(m.chat, { react: { text: '📋', key: m.reactKey } });
@@ -69,7 +69,7 @@ export default async (context) => {
     } catch (error) {
     await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
       console.error('[Antiforeign] Error in command:', error);
-      await client.sendMessage(m.chat, { text: formatStylishReply("ANTIFOREIGN", "Shit broke, couldn't mess with antiforeign. Database or something's fucked. Try later.") });
+      await client.sendMessage(m.chat, { text: formatStylishReply("ANTIFOREIGN", "Could not update antiforeign. Try again later.") });
     }
   });
 };

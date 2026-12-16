@@ -1,7 +1,5 @@
 import { getSettings, updateSetting } from '../../database/config.js';
 import ownerMiddleware from '../../utils/botUtil/Ownermiddleware.js';
-import { getDeviceMode } from '../../lib/deviceMode.js';
-import { ButtonV2 } from '@whiskeysockets/baileys';
 
 const MODES = {
     public:  { emoji: '🌐', label: 'PUBLIC',  desc: 'Everyone can use commands, anywhere.' },
@@ -10,10 +8,10 @@ const MODES = {
     inbox:   { emoji: '📩', label: 'INBOX',   desc: 'Commands work in DMs only. Groups ignored.' } };
 
 const CRANKY = {
-    public:  "Fine. Everyone gets access. Don't complain when they break everything.",
-    private: "Private mode. Nobody touches my commands but you. Finally some peace.",
-    group:   "Group mode. DMs are off. If you want something, say it in a group like everyone else.",
-    inbox:   "Inbox mode. Groups ignored. Slide into my DMs and we can talk." };
+    public:  "Public mode active. Everyone can use commands.",
+    private: "Private mode active. Only the owner can use commands.",
+    group:   "Group mode active. Commands work in groups only.",
+    inbox:   "Inbox mode active. Commands work in DMs only." };
 
 export default {
     name: 'mode',
@@ -30,40 +28,18 @@ export default {
             };
 
             const sendModeButtons = async (currentMode) => {
-                const bodyText = `Current: ${MODES[currentMode]?.emoji || '🌐'} ${(currentMode || 'public').toUpperCase()} — tap to switch`;
-                const device = await getDeviceMode();
-
-                if (device === 'ios') {
-                    return await client.sendMessage(m.chat, {
-                        text: fmt('BOT MODE', [
-                            `Active: ${MODES[currentMode]?.emoji || '🌐'} ${(currentMode || 'public').toUpperCase()}`,
-                            ``,
-                            `PUBLIC  — Everyone can use commands everywhere`,
-                            `PRIVATE — Only you can use commands`,
-                            `GROUP   — Groups only, DMs ignored`,
-                            `INBOX   — DMs only, groups ignored`,
-                            ``,
-                            `Use: *${prefix}mode public/private/group/inbox*`
-                        ])
-                    });
-                }
-
-                try {
-                    const btnV2 = new ButtonV2(client);
-                    btnV2.setBody(bodyText)
-                        .setFooter('> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 𝐀ᴍᴏɴ 𝐃ᴇᴠ ・ 𝐀𝐌𝐎𝐍-𝐗𝐌𝐃')
-                        .addButton('🌐 PUBLIC', `${prefix}mode public`)
-                        .addButton('🔒 PRIVATE', `${prefix}mode private`)
-                        .addButton('👥 GROUP', `${prefix}mode group`);
-                    await btnV2.send(m.chat, { userJid: client.user?.id || '' });
-                } catch {
-                    await client.sendMessage(m.chat, {
-                        text: fmt('BOT MODE', [
-                            `Active: ${MODES[currentMode]?.emoji || '🌐'} ${(currentMode || 'public').toUpperCase()}`,
-                            `Use: *${prefix}mode public/private/group/inbox*`
-                        ])
-                    });
-                }
+                await client.sendMessage(m.chat, {
+                    text: fmt('BOT MODE', [
+                        `Active: ${MODES[currentMode]?.emoji || '🌐'} ${(currentMode || 'public').toUpperCase()}`,
+                        ``,
+                        `PUBLIC  — Everyone can use commands everywhere`,
+                        `PRIVATE — Only you can use commands`,
+                        `GROUP   — Groups only, DMs ignored`,
+                        `INBOX   — DMs only, groups ignored`,
+                        ``,
+                        `Use: *${prefix}mode public/private/group/inbox*`
+                    ])
+                });
             };
 
             try {
@@ -109,7 +85,7 @@ export default {
 
             } catch {
                 client.sendMessage(m.chat, {
-                    text: fmt('BOT MODE', 'Something broke. The database is sulking. Try again.')
+                    text: fmt('BOT MODE', 'Could not update mode. Try again later.')
                 });
             }
         });

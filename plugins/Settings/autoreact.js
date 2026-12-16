@@ -13,9 +13,9 @@ const MODES = {
 
 const LABEL = { all: 'ALL', dm: 'DM ONLY', gc: 'GC ONLY', off: 'OFF' };
 const DESC = {
-    all: 'I will react to every message with a different emoji. 😈',
-    dm: 'I will only react to DM messages with a different emoji. 😈',
-    gc: 'I will only react to group messages with a different emoji. 😈',
+    all: 'I will react to every message with a different emoji. ⚡',
+    dm: 'I will only react to DM messages with a different emoji. ⚡',
+    gc: 'I will only react to group messages with a different emoji. ⚡',
     off: 'No more auto reactions.'
 };
 

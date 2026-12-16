@@ -22,7 +22,7 @@ export default async (context) => {
     };
 
     const uptimeText = formatUptime(process.uptime());
-    const replyText = `╭❖✦〔 ᴜᴘᴛɪᴍᴇ 〕✦❖\n▸ *${botname || 'AMON-XMD'} Uptime, Bitches*\n▸ \n▸ I've been awake for *${uptimeText}*,\n▸ running shit like a boss.\n╰✦❖━━━━━━━━━━━━━━━\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 𝐀ᴍᴏɴ 𝐃ᴇᴠ ・ 𝐀𝐌𝐎𝐍-𝐗𝐌𝐃`;
+    const replyText = `╭❖✦〔 ᴜᴘᴛɪᴍᴇ 〕✦❖\n▸ *${botname || 'AMON-XMD'} Uptime*\n▸ \n▸ I've been online for *${uptimeText}*.\n▸ Running smooth and steady. ⚡\n╰✦❖━━━━━━━━━━━━━━━\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 𝐀ᴍᴏɴ 𝐃ᴇᴠ ・ 𝐀𝐌𝐎𝐍-𝐗𝐌𝐃`;
     await sendInteractive(client, m, replyText);
   } catch (error) {
     await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});

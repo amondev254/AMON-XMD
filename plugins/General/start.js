@@ -1,12 +1,11 @@
 import fs from 'fs';
+import { getDeviceMode } from '../../lib/deviceMode.js';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { dirname } from 'path';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 import { getSettings } from '../../database/config.js';
-import { getDeviceMode } from '../../lib/deviceMode.js';
-import { ButtonV2 } from '@whiskeysockets/baileys';
 
 export default {
     name: 'start',
@@ -83,17 +82,6 @@ export default {
             return;
         }
 
-        try {
-            const btnV2 = new ButtonV2(client);
-            btnV2.setBody(bodyText)
-
-                .addButton('𝐌𝐞𝐧𝐮', `${effectivePrefix}menu`)
-                .addButton('𝐏𝐢𝐧𝐠', `${effectivePrefix}ping`)
-                .addButton('𝐒𝐞𝐭𝐭𝐢𝐧𝐠𝐬', `${effectivePrefix}settings`);
-            await btnV2.send(m.chat, { userJid: client.user?.id || '', mentions: mentionList });
-            await client.sendMessage(m.chat, { react: { text: '✅', key: m.reactKey } });
-        } catch {
-            await client.sendMessage(m.chat, { text: bodyText, mentions: mentionList });
-            await client.sendMessage(m.chat, { react: { text: '✅', key: m.reactKey } });
-        }
+        await client.sendMessage(m.chat, { text: bodyText, mentions: mentionList });
+        await client.sendMessage(m.chat, { react: { text: '✅', key: m.reactKey } });
     } };

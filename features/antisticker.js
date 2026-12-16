@@ -78,7 +78,7 @@ export default async (client, m) => {
         if (mode === 'kick') {
             try { await client.groupParticipantsUpdate(m.chat, [sender], 'remove'); } catch (kErr) {}
             return client.sendMessage(m.chat, {
-                text: fmt(`🚨 @${sNum} KICKED!\n▸ Reason: stickers are not allowed here.\n▸ Stickers are banned here! 😈`),
+                text: fmt(`🚨 @${sNum} KICKED!\n▸ Reason: stickers are not allowed here.\n▸ Stickers are not allowed here. ⚡`),
                 mentions: [sender]
             });
         }
@@ -91,12 +91,12 @@ export default async (client, m) => {
             await resetWarn(m.chat, sNum);
             try { await client.groupParticipantsUpdate(m.chat, [sender], 'remove'); } catch (kErr) {}
             return client.sendMessage(m.chat, {
-                text: fmt(`🚨 @${sNum} KICKED!\n▸ Reason: stickers are not allowed here\n▸ Warns: ${count}/${MAX_WARNS} — DONE. 😈`),
+                text: fmt(`🚨 @${sNum} KICKED!\n▸ Reason: stickers are not allowed here\n▸ Warns: ${count}/${MAX_WARNS} — Done. ⚡`),
                 mentions: [sender]
             });
         }
         return client.sendMessage(m.chat, {
-            text: fmt(`⚠️ @${sNum}, warned!\n▸ Reason: stickers are not allowed here\n▸ Sticker deleted.\n▸ Warns: ${count}/${MAX_WARNS}\n▸ ${remaining} more and you're out. 😈`),
+            text: fmt(`⚠️ @${sNum}, warned!\n▸ Reason: stickers are not allowed here\n▸ Sticker deleted.\n▸ Warns: ${count}/${MAX_WARNS}\n▸ ${remaining} more and you will be removed. ⚡`),
             mentions: [sender]
         });
     } catch (e) {}

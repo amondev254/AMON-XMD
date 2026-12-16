@@ -9,7 +9,6 @@ import sharp from 'sharp';
 import { randomUUID } from 'crypto';
 import { getDeviceMode } from '../../lib/deviceMode.js';
 import { sendInteractive } from '../../lib/sendInteractive.js';
-import { ButtonV2 } from '@whiskeysockets/baileys';
 import { getGreeting } from '../../lib/language.js';
 import { getCommandCategories } from '../../lib/menuCommands.js';
 
@@ -210,220 +209,16 @@ export default {
             return;
         }
 
-        let sentFancy = false;
-        try {
-            if (!pict?.length) throw new Error('no menu image');
-            const resized = await sharp(pict)
-                .resize(800, 436, { fit: 'cover', position: 'center' })
-                .jpeg({ quality: 90 })
-                .toBuffer();
-            const media = await prepareWAMessageMedia(
-                { image: resized },
-                { upload: client.waUploadToServer }
-            );
-            const { categories } = await getCommandCategories();
-            const catSections = categories.map(cat => ({
-                rows: [
-                    {
-                        title: cat.name,
-                        description: `There are ${cat.commands.length} commands`,
-                        id: `menu_cat_${cat.name}`
-                    }
-                ]
-            }));
-            const quoted = locationQuoted(m.pushName);
-            const caption =
-                `╭❖✦〔 ᴍᴇɴᴜ 〕✦❖\n` +
-                `▸ \n` +
-                `▸ ${greeting}, @${m.sender.split('@')[0].split(':')[0]}\n` +
-                `▸ \n` +
-                `▸ Bot: AMON-XMD\n` +
-                `▸ Prefix: ${prefix}\n` +
-                `▸ Mode: ${mode}\n` +
-                `▸ Total Commands: ${totalCommands}\n` +
-                `▸ \n` +
-                `▸ Select a category below.\n` +
-                `╰✦❖━━━━━━━━━━━━━━━`;
-            const payload = {
-                interactiveMessage: {
-                    header: {
-                        title: botname || 'Menu',
-                        subtitle: '',
-                        hasMediaAttachment: true,
-                        productMessage: {
-                            product: {
-                                productImage: media.imageMessage,
-                                title: botname || 'Menu',
-                                description: 'Click to open the AMON-XMD repo',
-                                currencyCode: '',
-                                retailerId: '',
-                                url: HOSTING_URL,
-                                productImageCount: 1
-                            },
-                            businessOwnerJid: '0@s.whatsapp.net'
-                        }
-                    },
-                    body: { text: caption },
-                    footer: {
-                        text: `You can as well use:
-> ${prefix}menu2 (Full Text List)
-> ${prefix}menu3 (Interactive Reply Menu)
-> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 𝐀ᴍᴏɴ 𝐃ᴇᴠ ・ 𝐀𝐌𝐎𝐍-𝐗𝐌𝐃`
-                    },
-                    nativeFlowMessage: {
-                        buttons: [
-                            {
-                                name: 'single_select',
-                                buttonParamsJson: '{"has_multiple_buttons":true}'
-                            },
-                            {
-                                name: 'call_permission_request',
-                                buttonParamsJson: '{"has_multiple_buttons":true}'
-                            },
-                            {
-                                name: 'cta_url',
-                                buttonParamsJson: JSON.stringify({
-                                    display_text: 'GitHub Repo',
-                                    url: HOSTING_URL,
-                                    merchant_url: HOSTING_URL,
-                                    has_multiple_buttons: true
-                                })
-                            },
-                            {
-                                name: 'single_select',
-                                buttonParamsJson: JSON.stringify({
-                                    title: 'Browse Categories',
-                                    sections: catSections,
-                                    has_multiple_buttons: true
-                                })
-                            }
-                        ],
-                        messageParamsJson: JSON.stringify({
-                            limited_time_offer: {
-                                text: 'AMON-XMD — fork the repo and run your own WhatsApp bot',
-                                url: HOSTING_URL,
-                                copy_code: 'github.com/amondev254/AMON-XMD',
-                                expiration_time: Date.now() + (24 * 60 * 60 * 1000)
-                            },
-                            bottom_sheet: {
-                                in_thread_buttons_limit: 2,
-                                divider_indices: [1, 2, 3, 4, 5, 999],
-                                list_title: 'Select Menu',
-                                button_title: 'Tap Here!'
-                            },
-                            tap_target_configuration: {
-                                title: botname || 'Menu',
-                                description: 'WhatsApp Bot',
-                                canonical_url: HOSTING_URL,
-                                domain: HOSTING_URL,
-                                button_index: 0
-                            }
-                        })
-                    },
-                    contextInfo: {
-                        mentionedJid: [m.sender],
-                        groupMentions: [],
-                        statusAttributions: [],
-                        forwardingScore: 1,
-                        isForwarded: true,
-                        quotedMessage: quoted.message,
-                        participant: quoted.key.participant,
-                        stanzaId: 'status@broadcast'
-                    }
-                }
-            };
-            await client.relayMessage(m.chat, payload, {
-                messageId: randomUUID()
-            });
-            await registerCategoryHandler(client, m, pict, categories);
-            sentFancy = true;
-        } catch (e) {
-            sentFancy = false;
-        }
-
         if (!sentFancy) {
-        try {
-            const btnV2 = new ButtonV2(client);
-            btnV2.setBody(menuText)
-                .setFooter('> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 𝐀ᴍᴏɴ 𝐃ᴇᴠ ・ 𝐀𝐌𝐎𝐍-𝐗𝐌𝐃')
-                .setThumbnail(pict)
-                .addButton('𝐅𝐮𝐥𝐥𝐌𝐞𝐧𝐮', `${prefix}fullmenu`)
-                .addButton('𝐒𝐞𝐭𝐭𝐢𝐧𝐠𝐬', `${prefix}settings`)
-                .addButton('𝐃𝐞𝐯𝐞𝐥𝐨𝐩𝐞𝐫', `${prefix}dev`);
-            await btnV2.send(m.chat, { userJid: client.user.id, mentions: [m.sender] });
-        } catch {
             try {
-                const msg = generateWAMessageFromContent(m.chat, proto.Message.fromObject({
-                    interactiveMessage: {
-                        body: { text: menuText },
-                        footer: { text: '> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 𝐀ᴍᴏɴ 𝐃ᴇᴠ ・ 𝐀𝐌𝐎𝐍-𝐗𝐌𝐃' },
-                        header: { hasMediaAttachment: false },
-                        contextInfo: {
-                            mentionedJid: [m.sender],
-                            externalAdReply: {
-                                title: `${botname}`,
-                                body: `Yo, ${m.pushName}! Ready to fuck shit up?`,
-                                mediaType: 1,
-                                thumbnail: pict,
-                                mediaUrl: '',
-                                sourceUrl: 'https://github.com/amondev254/AMON-XMD',
-                                showAdAttribution: false,
-                                renderLargerThumbnail: true }
-                        },
-                        nativeFlowMessage: {
-                            messageVersion: 1,
-                            buttons: [
-                                {
-                                    name: 'cta_url',
-                                    buttonParamsJson: JSON.stringify({
-                                        display_text: 'GitHub Repo',
-                                        url: 'https://github.com/amondev254/AMON-XMD',
-                                        merchant_url: 'https://github.com/amondev254/AMON-XMD'
-                                    })
-                                },
-                                {
-                                    name: 'single_select',
-                                    buttonParamsJson: JSON.stringify({
-                                        title: 'Browse Commands',
-                                        sections: sections
-                                    })
-                                }
-                            ]
-                        }
-                    }
-                }), { userJid: client.user.id });
-                if (!msg?.key?.id) throw new Error('null key');
-                await client.relayMessage(m.chat, msg.message, { messageId: msg.key.id });
-            } catch {
                 await client.sendMessage(m.chat, {
                     image: pict,
                     caption: menuText + '\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 𝐀ᴍᴏɴ 𝐃ᴇᴠ ・ 𝐀𝐌𝐎𝐍-𝐗𝐌𝐃',
-                    mentions: [m.sender],
-                    contextInfo: {
-                        externalAdReply: {
-                            title: `${botname}`,
-                            body: `Yo, ${m.pushName}! Ready to fuck shit up?`,
-                            mediaType: 1,
-                            thumbnail: pict,
-                            mediaUrl: '',
-                            sourceUrl: 'https://github.com/amondev254/AMON-XMD',
-                            showAdAttribution: false,
-                            renderLargerThumbnail: true }
-                    }
+                    mentions: [m.sender]
                 });
-                await client.sendMessage(m.chat, {
-                    listMessage: {
-                        title: '𝐕𝐈𝐄𝐖 𝐎𝐏𝐓𝐈𝐎𝐍𝐒',
-                        description: 'Select a category to view its commands.',
-                        buttonText: 'Browse Commands',
-                        listType: 1,
-                        sections: sections.map(s => ({
-                            title: s.title,
-                            rows: s.rows.map(r => ({ title: r.title, description: r.description, rowId: r.id }))
-                        })),
-                        footer: '' } });
+            } catch {
+                await client.sendMessage(m.chat, { text: menuText + '\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 𝐀ᴍᴏɴ 𝐃ᴇᴠ ・ 𝐀𝐌𝐎𝐍-𝐗𝐌𝐃' });
             }
-        }
         }
 
         const AmonDevPaths = [

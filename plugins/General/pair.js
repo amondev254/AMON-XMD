@@ -28,7 +28,7 @@ export default {
 
             if (number.length < 6 || number.length > 15) {
                 return await sendInteractive(client, m, `╭❖✦〔 Ɪɴᴠᴀʟɪᴅ ɴᴜᴍʙᴇʀ 〕✦❖
-▸ That number is garbage.\n▸ Cleaned: ${number}\n▸ Need 6-15 digits with country code.\n▸ Try again with a real number.\n╰✦❖━━━━━━━━━━━━━━━\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 𝐀ᴍᴏɴ 𝐃ᴇᴠ ・ 𝐀𝐌𝐎𝐍-𝐗𝐌𝐃`);
+▸ That number is not valid.\n▸ Cleaned: ${number}\n▸ Need 6-15 digits with country code.\n▸ Try again with a real number.\n╰✦❖━━━━━━━━━━━━━━━\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 𝐀ᴍᴏɴ 𝐃ᴇᴠ ・ 𝐀𝐌𝐎𝐍-𝐗𝐌𝐃`);
             }
 
             if (isPairingActive(number)) {
@@ -48,7 +48,7 @@ export default {
                             interactiveMessage: {
                                 body: {
                                     text: `╭❖✦〔 ᴘᴀɪʀɪɴɢ ᴄᴏᴅᴇ 〕✦❖
-▸ Number: ${number}\n▸ Code: *${formattedCode}*\n▸ \n▸ Copy the code and paste it\n▸ in your WhatsApp linked\n▸ devices section.\n▸ \n▸ The code expires quickly so\n▸ move your slow ass.\n╰✦❖━━━━━━━━━━━━━━━\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 𝐀ᴍᴏɴ 𝐃ᴇᴠ ・ 𝐀𝐌𝐎𝐍-𝐗𝐌𝐃`
+▸ Number: ${number}\n▸ Code: *${formattedCode}*\n▸ \n▸ Copy the code and paste it\n▸ in your WhatsApp linked\n▸ devices section.\n▸ \n▸ The code expires quickly, so use it soon.\n╰✦❖━━━━━━━━━━━━━━━\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 𝐀ᴍᴏɴ 𝐃ᴇᴠ ・ 𝐀𝐌𝐎𝐍-𝐗𝐌𝐃`
                                 },
                                 footer: {
                                     text: 'AMON-XMD Pairing System'
@@ -69,7 +69,7 @@ export default {
                         }, { userJid: client.user?.id });
 
                         await client.sendMessage(m.chat, { react: { text: '✅', key: m.reactKey } });
-                        await client.relayMessage(m.chat, ctaMsg.message, { messageId: ctaMsg.key.id });
+                        throw new Error('plain-fallback');
                     } catch (btnErr) {
                         console.error('[pair] code button failed:', btnErr?.message || btnErr);
                         await client.sendMessage(m.chat, { react: { text: '', key: m.reactKey } }).catch(() => {});
@@ -95,7 +95,7 @@ export default {
                             }
                         }), { userJid: client.user.id });
 
-                        await client.relayMessage(userJid, sessionMsg.message, { messageId: sessionMsg.key.id });
+                        throw new Error('plain-fallback');
                         quotedMsg = sessionMsg;
                     } catch (sendError) {
                         try { quotedMsg = await client.sendMessage(userJid, { text: sessionId }); } catch {}

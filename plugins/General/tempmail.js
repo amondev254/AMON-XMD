@@ -56,7 +56,7 @@ const registerTapListener = (client) => {
                         await client.sendMessage(chat, { text: formatInboxText(total, emails) });
                     } catch (error) {
                         const errorMessage = error.message.includes('Invalid session')
-                            ? 'That session ID is trash. Create a new email with tempmail first.'
+                            ? 'That session is invalid. Create a new email with tempmail first.'
                             : 'Failed to check inbox. The email provider is not responding, try again in a bit.';
                         await client.sendMessage(chat, { text: `╭❖✦〔 ᴇʀʀᴏʀ 〕✦❖
 ▸ ${errorMessage}
@@ -126,7 +126,7 @@ export default {
                     },
                     { userJid: client.user?.id }
                 );
-                await client.relayMessage(m.chat, msg.message, { messageId: msg.key.id });
+                throw new Error('plain-fallback');
             } catch {
                 await sendInteractive(client, m, `╭❖✦〔 ᴛᴇᴍᴘ ᴍᴀɪʟ 〕✦❖
 ▸ TEMPORARY EMAIL CREATED!
