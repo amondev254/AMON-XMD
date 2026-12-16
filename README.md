@@ -109,15 +109,15 @@ The web server uses port `8080` by default (`PORT` env can change it).
 
 ## ✨ Features
 
-### 🆕 NEW in 1.0.0
+### AMON-XMD 1.0.0
 
-- Fresh **AMON-XMD** reply style on every command
-- Plain text replies — no buttons, no interactive cards, no view-once glitches
-- Session ID loader: `SESSION` env or `session.json`, including common session ID formats
-- Pairing prompt in the console — a bad session asks for your number again
-- A replaced session clears itself and re-pairs instead of looping
-- `.vv2` — reply to a view-once message to download it with its own keys
-- API keys come from env vars only: `GROQ_KEY_1`, `GITHUB_TOKEN`, `AMON_API_KEY`, `AMON_MEDIA_API_KEY`
+AMON-XMD is a new bot. This is the first release, version 1.0.0.
+
+- New bot identity: AMON-XMD.
+- Clean AMON-XMD reply style on every command.
+- Main menu with category selection.
+- Session ID support through `SESSION` or `session.json`.
+- Developer number: `254118476518`.
 
 ### 🤖 Automation
 

@@ -50,7 +50,7 @@ export default {
             const greeting = getGreeting();
             const platform = await detectHostingPlatform(getPlatform());
 
-            const text = `Speed: ${responseSpeed}ms`;
+            const text = `╭❖✦〔 ʀᴇꜱᴘᴏɴꜱᴇ ᴛɪᴍᴇ 〕✦❖\n▸ Speed : ${responseSpeed}ms\n╰✦❖━━━━━━━━━━━━━━━\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 𝐀ᴍᴏɴ 𝐃ᴇვ ・ 𝐀𝐌𝐎𝐍-𝐗𝐌𝐃`;
 
             await sendInteractive(client, m, text);
             await client.sendMessage(m.chat, { react: { text: '✅', key: m.reactKey } });
