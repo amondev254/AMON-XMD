@@ -50,12 +50,12 @@ export default {
             const greeting = getGreeting();
             const platform = await detectHostingPlatform(getPlatform());
 
-            const text = `╭❖✦〔 ʀᴇꜱᴘᴏɴꜱᴇ ᴛɪᴍᴇ 〕✦❖\n▸ ${greeting}, ${displayName}\n▸ Prefix : ${prefix || '.'}\n╰✦❖━━━━━━━━━━━━━━━\n\n╭❖✦〔 ꜱᴛᴀᴛᴜꜱ 〕✦❖\n▸ Speed : ${responseSpeed}ms\n▸ Time : ${new Date().toLocaleString()}\n▸ Uptime : ${formatUptime(process.uptime())}\n▸ Memory : ${usedMB}/${totalMB} MB\n▸ Node : ${process.version}\n▸ Platform : ${platform}\n╰✦❖━━━━━━━━━━━━━━━\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 𝐀ᴍᴏɴ 𝐃ᴇვ ・ 𝐀𝐌𝐎𝐍-𝐗𝐌𝐃`;
+            const text = `Speed: ${responseSpeed}ms`;
 
             await sendInteractive(client, m, text);
             await client.sendMessage(m.chat, { react: { text: '✅', key: m.reactKey } });
         } catch (error) {
-            await m.reply(`╭❖✦〔 ʀᴇꜱᴘᴏɴꜱᴇ 〕✦❖\n▸ Ping failed.\n▸ ${error.message}\n╰✦❖━━━━━━━━━━━━━━━\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 𝐀ᴍᴏɴ 𝐃ᴇᴠ ・ 𝐀𝐌𝐎𝐍-𝐗𝐌𝐃`);
+            await m.reply(`Ping failed: ${error.message}`);
         }
     }
 };
