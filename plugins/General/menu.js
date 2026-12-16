@@ -1,28 +1,7 @@
-import fs from 'fs';
-import path from 'path';
-import { fileURLToPath } from 'url';
-import { dirname } from 'path';
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = dirname(__filename);
-import { generateWAMessageFromContent, proto, prepareWAMessageMedia } from '@whiskeysockets/baileys';
-import sharp from 'sharp';
-import { randomUUID } from 'crypto';
-import { getDeviceMode } from '../../lib/deviceMode.js';
-import { sendInteractive } from '../../lib/sendInteractive.js';
-import { getGreeting } from '../../lib/language.js';
 import { getCommandCategories } from '../../lib/menuCommands.js';
+import { getGreeting } from '../../lib/language.js';
 
-const getTimeGreeting = () => {
-    try { return getGreeting(); } catch {
-        const hour = new Date().getHours();
-        if (hour >= 5 && hour < 12) return 'Good morning';
-        if (hour >= 12 && hour < 17) return 'Good afternoon';
-        if (hour >= 17 && hour < 21) return 'Good evening';
-        return 'Good night';
-    }
-};
-
-const HOSTING_URL = 'https://github.com/amondev254/AMON-XMD';
+const activeMenus = new Map();
 
 const locationQuoted = (pushName) => ({
     key: { participant: '0@s.whatsapp.net', remoteJid: 'status@broadcast' },
@@ -34,92 +13,37 @@ const locationQuoted = (pushName) => ({
     }
 });
 
-const activeCatMenus = new Map();
-
-const unwrapContent = (rawMsg) => {
-    let content = rawMsg?.message;
-    while (content) {
-        if (content.deviceSentMessage?.message) { content = content.deviceSentMessage.message; continue; }
-        if (content.ephemeralMessage?.message) { content = content.ephemeralMessage.message; continue; }
-        if (content.viewOnceMessage?.message) { content = content.viewOnceMessage.message; continue; }
-        if (content.viewOnceMessageV2?.message) { content = content.viewOnceMessageV2.message; continue; }
-        if (content.viewOnceMessageV2Extension?.message) { content = content.viewOnceMessageV2Extension.message; continue; }
-        break;
-    }
-    return content;
-};
-
-const resolveChatIds = async (client, chat) => {
-    const ids = new Set([chat]);
-    try {
-        const lm = client.signalRepository?.lidMapping;
-        if (lm?.getPNForLID && chat.endsWith('@lid')) {
-            const pn = await lm.getPNForLID(chat);
-            if (pn) ids.add(pn);
-        }
-        if (lm?.getLIDForPN && chat.endsWith('@s.whatsapp.net')) {
-            const lid = await lm.getLIDForPN(chat);
-            if (lid) ids.add(lid);
-        }
-    } catch {}
-    return ids;
-};
-
-const registerCategoryHandler = async (client, m, pict, categories) => {
-    const key = m.chat + '|' + m.sender;
-    if (activeCatMenus.has(key)) {
-        client.ev.off('messages.upsert', activeCatMenus.get(key).handler);
-        activeCatMenus.delete(key);
-    }
-    const chatIds = await resolveChatIds(client, m.chat);
-    const handler = async (update) => {
-        try {
-            const msg = update.messages?.[0];
-            if (!msg?.message || !chatIds.has(msg.key.remoteJid)) return;
-            const content = unwrapContent(msg);
-            const resp = content?.interactiveResponseMessage?.nativeFlowResponseMessage;
-            if (!resp) return;
-            let params = {};
-            try { params = JSON.parse(resp.paramsJson || '{}'); } catch { return; }
-            const selectedId = params.id || params.selectedId;
-            if (!selectedId?.startsWith('menu_cat_')) return;
-            const catName = selectedId.replace('menu_cat_', '');
-            const cat = categories.find(c => c.name === catName);
-            if (!cat) return;
-            const text = `╭❖✦〔 ${cat.name} 〕✦❖\n` + cat.commands.map(c => `▸ *${c}*`).join('\n') + `\n╰✦❖━━━━━━━━━━━━━━━\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 𝐀ᴍᴏɴ 𝐃ᴇᴠ ・ 𝐀𝐌𝐎𝐍-𝐗𝐌𝐃`;
-            await client.sendMessage(m.chat, { image: pict, caption: text, mentions: [m.sender] }, { quoted: msg });
-        } catch (e) {
-        }
-    };
-    client.ev.on('messages.upsert', handler);
-    activeCatMenus.set(key, { handler });
-    setTimeout(() => {
-        if (activeCatMenus.has(key)) {
-            client.ev.off('messages.upsert', activeCatMenus.get(key).handler);
-            activeCatMenus.delete(key);
-        }
-    }, 600000);
+const getCategoryText = (category) => {
+    const cmds = category.commands || [];
+    return (
+        `╭❖✦〔 ${category.name} 〕✦❖\n` +
+        cmds.map(cmd => `▸ *${cmd}*`).join('\n') +
+        `\n╰✦❖━━━━━━━━━━━━━━━\n` +
+        `> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 𝐀ᴍᴏɴ 𝐃ᴇᴠ ・ 𝐀𝐌𝐎𝐍-𝐗𝐌𝐃`
+    );
 };
 
 export default {
     name: 'menu',
-    aliases: ['commands', 'list', 'cmds', 'm', 'cmd', 'commandlist', 'allcmds'],
-    description: 'Displays the AMON-XMD command menu',
+    aliases: ['menu3'],
+    description: 'Interactive category-based menu (reply with number)',
     run: async (context) => {
-        const { client, m, mode, pict, botname, prefix, totalCommands } = context;
+        const { client, m, pict, botname, prefix, mode } = context;
+        const userId = m.sender;
 
         await client.sendMessage(m.chat, { react: { text: '🤖', key: m.key } });
 
-        const bodyText = m.body || '';
-        const cleanText = bodyText.trimStart().slice(prefix.length).trimStart();
-        const firstWord = cleanText.split(' ')[0].toLowerCase();
-
-        if (cleanText !== '' && !['menu', 'commands', 'list', 'cmds', 'm', 'help', 'cmd', 'commandlist', 'allcmds'].includes(firstWord)) {
-            const commandName = cleanText.split(' ')[0];
-            return sendInteractive(client, m, `╭❖✦〔 ᴇʀʀᴏʀ 〕✦❖\n▸ Just type *${prefix}menu*.\n╰✦❖━━━━━━━━━━━━━━━\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 𝐀ᴍᴏɴ 𝐃ᴇᴠ ・ 𝐀𝐌𝐎𝐍-𝐗𝐌𝐃`);
+        if (activeMenus.has(userId)) {
+            const { handler } = activeMenus.get(userId);
+            client.ev.off('messages.upsert', handler);
+            activeMenus.delete(userId);
         }
 
-        const greeting = getTimeGreeting();
+        const { categories, total } = await getCommandCategories();
+
+        let greeting = 'Hello';
+        try { greeting = getGreeting(); } catch {}
+
         const menuText =
             `╭❖✦〔 ᴍᴇɴᴜ 〕✦❖\n` +
             `▸ \n` +
@@ -128,118 +52,130 @@ export default {
             `▸ Bot: AMON-XMD\n` +
             `▸ Prefix: ${prefix}\n` +
             `▸ Mode: ${mode}\n` +
+            `▸ Total Commands: ${total}\n` +
             `▸ \n` +
-            `▸ Select a category below.\n` +
-            `╰✦❖━━━━━━━━━━━━━━━`;
+            `▸ Reply with a number:\n` +
+            categories.map((cat, i) => `▸ ${i + 1}. ${cat.name}`).join('\n') + '\n' +
+            `╰✦❖━━━━━━━━━━━━━━━\n` +
+            `> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 𝐀ᴍᴏɴ 𝐃ᴇᴠ ・ 𝐀𝐌𝐎𝐍-𝐗𝐌𝐃`;
 
-        const sections = [
-            {
-                title: '⌜ 𝘾𝙤𝙧𝙚 𝘾𝙤𝙢𝙢𝙖𝙣𝙙𝙨 ⌟',
-                highlight_label: '© ᴀᴍᴏɴ',
-                rows: [
-                    { title: '𝐅𝐮𝐥𝐥𝐌𝐞𝐧𝐮', description: 'Display all commands', id: `${prefix}fullmenu` },
-                    { title: '𝐃𝐞𝐯', description: 'Send developer contact', id: `${prefix}dev` },
-                    { title: '𝐑𝐞𝐩𝐨𝐫𝐭', description: 'Report a bug to dev', id: `${prefix}bug` },
-                ] },
-            {
-                title: '𝙄𝙣𝙛𝙤 𝘽𝙤𝙩',
-                highlight_label: '© ᴀᴍᴏɴ',
-                rows: [
-                    { title: '𝐏𝐢𝐧𝐠', description: 'Check bot speed', id: `${prefix}ping` },
-                    { title: '𝐒𝐞𝐭𝐭𝐢𝐧𝐠𝐬', description: 'Show bot settings', id: `${prefix}settings` },
-                    { title: '𝐌𝐨𝐝𝐞', description: 'Toggle bot mode', id: `${prefix}mode` },
-                    { title: '𝐔𝐩𝐭𝐢𝐦𝐞', description: 'Check how long bot has been running', id: `${prefix}uptime` },
-                ] },
-            {
-                title: '𝘾𝙖𝙩𝙚𝙜𝙤𝙧𝙮 𝙈𝙚𝙣𝙪𝙨',
-                highlight_label: '© ᴀᴍᴏɴ',
-                rows: [
-                    { title: '𝐆𝐞𝐧𝐞𝐫𝐚𝐥𝐌𝐞𝐧𝐮', description: 'General commands', id: `${prefix}generalmenu` },
-                    { title: '𝐒𝐞𝐭𝐭𝐢𝐧𝐠𝐬𝐌𝐞𝐧𝐮', description: 'Bot settings commands', id: `${prefix}settingsmenu` },
-                    { title: '𝐎𝐰𝐧𝐞𝐫𝐌𝐞𝐧𝐮', description: 'Owner only commands', id: `${prefix}ownermenu` },
-                    { title: '𝐆𝐫𝐨𝐮𝐩𝐌𝐞𝐧𝐮', description: 'Group management', id: `${prefix}groupmenu` },
-                    { title: '𝐀𝐈𝐌𝐞𝐧𝐮', description: 'AI & chat commands', id: `${prefix}aimenu` },
-                    { title: '𝐃𝐨𝐰𝐧𝐥𝐨𝐚𝐝𝐌𝐞𝐧𝐮', description: 'Media downloaders', id: `${prefix}downloadmenu` },
-                    { title: '𝐄𝐝𝐢𝐭𝐢𝐧𝐠𝐌𝐞𝐧𝐮', description: 'Media editing tools', id: `${prefix}editingmenu` },
-                    { title: '𝐄𝐟𝐟𝐞𝐜𝐭𝐬𝐌𝐞𝐧𝐮', description: 'Text effect commands', id: `${prefix}effectsmenu` },
-                    { title: '𝐔𝐭𝐢𝐥𝐬𝐌𝐞𝐧𝐮', description: 'Utility commands', id: `${prefix}utilsmenu` },
-                    { title: '𝐏𝐫𝐢𝐯𝐚𝐜𝐲𝐌𝐞𝐧𝐮', description: 'Privacy commands', id: `${prefix}privacymenu` },
-                ] },
-        ];
+        const quoted = locationQuoted(m.pushName);
 
-        const device = await getDeviceMode();
-
-        if (device === 'ios') {
-            const iosMenuText =
-                `╭❖✦〔 ᴍᴇɴᴜ 〕✦❖\n` +
-                `▸ \n` +
-                `▸ ${greeting}, @${m.sender.split('@')[0].split(':')[0]}\n` +
-                `▸ \n` +
-                `▸ Bot: AMON-XMD\n` +
-                `▸ Prefix: ${prefix}\n` +
-                `▸ Mode: ${mode}\n` +
-                `▸ \n` +
-                `▸ ⌜ 𝘾𝙤𝙧𝙚 𝘾𝙤𝙢𝙢𝙖𝙣𝙙𝙨 ⌟\n` +
-                `▸ ${prefix}fullmenu — Display all commands\n` +
-                `▸ ${prefix}dev — Send developer contact\n` +
-                `▸ ${prefix}bug — Report a bug to dev\n` +
-                `▸ \n` +
-                `▸ 𝙄𝙣𝙛𝙤 𝘽𝙤𝙩\n` +
-                `▸ ${prefix}ping — Check bot speed\n` +
-                `▸ ${prefix}settings — Show bot settings\n` +
-                `▸ ${prefix}mode — Toggle bot mode\n` +
-                `▸ ${prefix}uptime — Check bot uptime\n` +
-                `▸ \n` +
-                `▸ 𝘾𝙖𝙩𝙚𝙜𝙤𝙧𝙮 𝙈𝙚𝙣𝙪𝙨\n` +
-                `▸ ${prefix}generalmenu — General commands\n` +
-                `▸ ${prefix}settingsmenu — Bot settings commands\n` +
-                `▸ ${prefix}ownermenu — Owner only commands\n` +
-                `▸ ${prefix}groupmenu — Group management\n` +
-                `▸ ${prefix}aimenu — AI & chat commands\n` +
-                `▸ ${prefix}downloadmenu — Media downloaders\n` +
-                `▸ ${prefix}editingmenu — Media editing tools\n` +
-                `▸ ${prefix}effectsmenu — Text effect commands\n` +
-                `▸ ${prefix}utilsmenu — Utility commands\n` +
-                `▸ ${prefix}privacymenu — Privacy commands\n` +
-                `╰✦❖━━━━━━━━━━━━━━━\n` +
-                `> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 𝐀ᴍᴏɴ 𝐃ᴇᴠ ・ 𝐀𝐌𝐎𝐍-𝐗𝐌𝐃`;
-            await client.sendMessage(m.chat, {
-                text: iosMenuText, mentions: [m.sender]
-            });
-            return;
-        }
-
-        if (!sentFancy) {
-            try {
-                await client.sendMessage(m.chat, {
-                    image: pict,
-                    caption: menuText + '\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 𝐀ᴍᴏɴ 𝐃ᴇᴠ ・ 𝐀𝐌𝐎𝐍-𝐗𝐌𝐃',
-                    mentions: [m.sender]
-                });
-            } catch {
-                await client.sendMessage(m.chat, { text: menuText + '\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 𝐀ᴍᴏɴ 𝐃ᴇᴠ ・ 𝐀𝐌𝐎𝐍-𝐗𝐌𝐃' });
+        const sentMessage = await client.sendMessage(m.chat, {
+            image: pict,
+            caption: menuText,
+            mentions: [m.sender],
+            contextInfo: {
+                quotedMessage: quoted.message,
+                participant: quoted.key.participant,
+                stanzaId: 'status@broadcast'
             }
-        }
+        });
 
-        const AmonDevPaths = [
-            path.join(__dirname, 'AmonDev'),
-            path.join(process.cwd(), 'AmonDev'),
-            path.join(__dirname, '..', 'AmonDev')
-        ];
-        let audioFolder = null;
-        for (const folderPath of AmonDevPaths) {
-            if (fs.existsSync(folderPath)) { audioFolder = folderPath; break; }
-        }
-        if (!audioFolder) return;
-        const menuFiles = ['menu1.mp3', 'menu2.mp3', 'menu3.mp3', 'menu4.mp3'];
-        const possibleFiles = menuFiles.map(f => path.join(audioFolder, f)).filter(f => fs.existsSync(f));
-        if (possibleFiles.length === 0) return;
-        const randomFile = possibleFiles[Math.floor(Math.random() * possibleFiles.length)];
-        await new Promise(resolve => setTimeout(resolve, 500));
+        const unwrap = (rawMsg) => {
+            let content = rawMsg?.message;
+            while (content) {
+                if (content.deviceSentMessage?.message) { content = content.deviceSentMessage.message; continue; }
+                if (content.ephemeralMessage?.message) { content = content.ephemeralMessage.message; continue; }
+                if (content.viewOnceMessage?.message) { content = content.viewOnceMessage.message; continue; }
+                if (content.viewOnceMessageV2?.message) { content = content.viewOnceMessageV2.message; continue; }
+                if (content.viewOnceMessageV2Extension?.message) { content = content.viewOnceMessageV2Extension.message; continue; }
+                break;
+            }
+            return content;
+        };
+
+        const chatIds = new Set([m.chat]);
         try {
-            const audioBuffer = fs.readFileSync(randomFile);
-            await client.sendMessage(m.chat, { audio: audioBuffer, ptt: true, mimetype: 'audio/mpeg', fileName: 'amon-xmd-menu.m4a' });
-        } catch {
-            await client.sendMessage(m.chat, { audio: { url: randomFile }, ptt: true, mimetype: 'audio/mpeg', fileName: 'amon-xmd-menu.m4a' });
-        }
-    } };
+            const lm = client.signalRepository?.lidMapping;
+            if (lm?.getPNForLID && m.chat.endsWith('@lid')) {
+                const pn = await lm.getPNForLID(m.chat);
+                if (pn) chatIds.add(pn);
+            }
+            if (lm?.getLIDForPN && m.chat.endsWith('@s.whatsapp.net')) {
+                const lid = await lm.getLIDForPN(m.chat);
+                if (lid) chatIds.add(lid);
+            }
+        } catch {}
+
+        const replyHandler = async (update) => {
+            try {
+                const message = update.messages?.[0];
+                if (!message?.message || !chatIds.has(message.key.remoteJid)) return;
+
+                const content = unwrap(message);
+                const text = content?.extendedTextMessage?.text || content?.conversation || '';
+                const stanzaId = content?.extendedTextMessage?.contextInfo?.stanzaId;
+
+                const isReplyToMenu = stanzaId === sentMessage.key.id;
+                const isReplyToCategory = activeMenus.get(userId)?.lastCategoryMessage === message.key.id;
+                const userInput = text.trim();
+                const isPlainNumber = !stanzaId && /^\d+$/.test(userInput);
+                if (!isReplyToMenu && !isReplyToCategory && !isPlainNumber) return;
+
+                const selectedNumber = parseInt(userInput);
+
+                if (userInput === '0') {
+                    const quotedMsg = locationQuoted(m.pushName);
+                    await client.sendMessage(m.chat, {
+                        image: pict,
+                        caption: menuText,
+                        mentions: [m.sender],
+                        contextInfo: {
+                            quotedMessage: quotedMsg.message,
+                            participant: quotedMsg.key.participant,
+                            stanzaId: 'status@broadcast'
+                        }
+                    });
+                    activeMenus.set(userId, {
+                        sentMessage,
+                        handler: replyHandler,
+                        lastCategoryMessage: null
+                    });
+                    return;
+                }
+
+                if (isNaN(selectedNumber) || selectedNumber < 1 || selectedNumber > categories.length) {
+                    return;
+                }
+
+                const category = categories[selectedNumber - 1];
+                const commandsText = getCategoryText(category);
+                if (!commandsText) return;
+
+                const quotedMsg = locationQuoted(m.pushName);
+                const categoryMessage = await client.sendMessage(m.chat, {
+                    image: pict,
+                    caption: commandsText,
+                    mentions: [m.sender],
+                    contextInfo: {
+                        quotedMessage: quotedMsg.message,
+                        participant: quotedMsg.key.participant,
+                        stanzaId: 'status@broadcast'
+                    }
+                });
+
+                activeMenus.set(userId, {
+                    sentMessage,
+                    handler: replyHandler,
+                    lastCategoryMessage: categoryMessage.key.id
+                });
+            } catch (e) {
+            }
+        };
+
+        client.ev.on('messages.upsert', replyHandler);
+        activeMenus.set(userId, {
+            sentMessage,
+            handler: replyHandler,
+            lastCategoryMessage: null
+        });
+
+        setTimeout(() => {
+            if (activeMenus.has(userId)) {
+                client.ev.off('messages.upsert', activeMenus.get(userId).handler);
+                activeMenus.delete(userId);
+            }
+        }, 600000);
+    }
+};
