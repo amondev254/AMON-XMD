@@ -1,4 +1,3 @@
-import { generateWAMessageFromContent, proto } from '@whiskeysockets/baileys';
 import { sendInteractive } from '../../lib/sendInteractive.js';
 
 export default {
@@ -44,53 +43,7 @@ export default {
 
       await client.sendMessage(m.chat, { react: { text: '✅', key: m.reactKey } });
 
-      try {
-        const msg = generateWAMessageFromContent(m.chat, proto.Message.fromObject({
-          interactiveMessage: {
-            body: { text: replyText },
-            footer: { text: '©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 𝐀ᴍᴏɴ 𝐃ᴇᴠ ・ 𝐀𝐌𝐎𝐍-𝐗𝐌𝐃' },
-            header: { hasMediaAttachment: false },
-            contextInfo: {
-              externalAdReply: {
-                showAdAttribution: false,
-                title: `${botname}`,
-                body: `AMON-XMD 🟩`,
-                sourceUrl: `https://github.com/amondev254/AMON-XMD`,
-                mediaType: 1,
-                renderLargerThumbnail: true
-              }
-            },
-            nativeFlowMessage: {
-              buttons: [
-                {
-                  name: 'cta_url',
-                  buttonParamsJson: JSON.stringify({
-                    display_text: 'GitHub Repo',
-                    url: repoInfo.htmlUrl,
-                    merchant_url: repoInfo.htmlUrl
-                  })
-                }
-              ]
-            }
-          }
-        }), { userJid: client.user.id });
-        throw new Error('plain-fallback');
-      } catch {
-        await client.sendMessage(m.chat, {
-          text: replyText,
-          viewOnce: true,
-          contextInfo: {
-            externalAdReply: {
-              showAdAttribution: false,
-              title: `${botname}`,
-              body: `AMON-XMD`,
-              sourceUrl: `https://github.com/amondev254/AMON-XMD`,
-              mediaType: 1,
-              renderLargerThumbnail: true
-            }
-          }
-        });
-      }
+      await client.sendMessage(m.chat, { text: replyText });
 
     } catch (error) {
       await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});

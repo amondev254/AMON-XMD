@@ -1,4 +1,3 @@
-import { generateWAMessageFromContent, proto } from '@whiskeysockets/baileys';
 import ownerMiddleware from '../../utils/botUtil/Ownermiddleware.js';
 import { sendInteractive } from '../../lib/sendInteractive.js';
 
@@ -20,32 +19,7 @@ ${body}\n╰✦❖━━━━━━━━━━━━━━━\n> ©𝐏𝐨�
 
 async function sendResult(client, m, lines, reportId) {
     const text = box(lines);
-    if (reportId) {
-        try {
-            const ctaMsg = generateWAMessageFromContent(m.chat, proto.Message.fromObject({
-                interactiveMessage: {
-                    body: { text },
-                    footer: { text: '' },
-                    nativeFlowMessage: {
-                        messageVersion: 1,
-                        buttons: [
-                            {
-                                name: 'cta_copy',
-                                buttonParamsJson: JSON.stringify({
-                                    display_text: 'Copy Report ID',
-                                    copy_code: reportId
-                                })
-                            }
-                        ],
-                        messageParamsJson: ''
-                    }
-                }
-            }), { userJid: client.user?.id });
-            throw new Error('plain-fallback');
-            return;
-        } catch {}
-    }
-    return sendInteractive(client, m, text);
+    return sendInteractive(client, m, text + (reportId ? `\n\nCopy Report ID: ${reportId}` : ''));
 }
 
 export default {

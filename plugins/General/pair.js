@@ -1,4 +1,4 @@
-import { generateWAMessageFromContent, proto, startPairing, isPairingActive } from '@whiskeysockets/baileys';
+import { startPairing, isPairingActive } from '@whiskeysockets/baileys';
 import { sendInteractive } from '../../lib/sendInteractive.js';
 
 function cleanNumber(input) {
@@ -43,63 +43,13 @@ export default {
                 newsletterJid: '120363425667150709@newsletter',
                 onCode: async (code) => {
                     const formattedCode = code.match(/.{1,4}/g)?.join('-') || code;
-                    try {
-                        const ctaMsg = generateWAMessageFromContent(m.chat, {
-                            interactiveMessage: {
-                                body: {
-                                    text: `╭❖✦〔 ᴘᴀɪʀɪɴɢ ᴄᴏᴅᴇ 〕✦❖
-▸ Number: ${number}\n▸ Code: *${formattedCode}*\n▸ \n▸ Copy the code and paste it\n▸ in your WhatsApp linked\n▸ devices section.\n▸ \n▸ The code expires quickly, so use it soon.\n╰✦❖━━━━━━━━━━━━━━━\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 𝐀ᴍᴏɴ 𝐃ᴇᴠ ・ 𝐀𝐌𝐎𝐍-𝐗𝐌𝐃`
-                                },
-                                footer: {
-                                    text: 'AMON-XMD Pairing System'
-                                },
-                                nativeFlowMessage: {
-                                    messageVersion: 1,
-                                    buttons: [
-                                        {
-                                            name: 'cta_copy',
-                                            buttonParamsJson: JSON.stringify({
-                                                display_text: 'Copy Pairing Code',
-                                                copy_code: formattedCode
-                                            })
-                                        }
-                                    ]
-                                }
-                            }
-                        }, { userJid: client.user?.id });
-
-                        await client.sendMessage(m.chat, { react: { text: '✅', key: m.reactKey } });
-                        throw new Error('plain-fallback');
-                    } catch (btnErr) {
-                        console.error('[pair] code button failed:', btnErr?.message || btnErr);
-                        await client.sendMessage(m.chat, { react: { text: '', key: m.reactKey } }).catch(() => {});
-                        await sendInteractive(client, m, `╭❖✦〔 ᴘᴀɪʀɪɴɢ ᴄᴏᴅᴇ 〕✦❖
+                    await client.sendMessage(m.chat, { react: { text: '✅', key: m.reactKey } });
+                    await sendInteractive(client, m, `╭❖✦〔 ᴘᴀɪʀɪɴɢ ᴄᴏᴅᴇ 〕✦❖
 ▸ Number: ${number}\n▸ Code: *${formattedCode}*\n▸ \n▸ Copy the code above and paste\n▸ it in your WhatsApp linked\n▸ devices section. Hurry up,\n▸ it expires quick.\n╰✦❖━━━━━━━━━━━━━━━\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 𝐀ᴍᴏɴ 𝐃ᴇᴠ ・ 𝐀𝐌𝐎𝐍-𝐗𝐌𝐃`);
-                    }
                 },
                 onConnected: async ({ sessionId, userJid }) => {
                     let quotedMsg = null;
-                    try {
-                        const sessionMsg = generateWAMessageFromContent(userJid, proto.Message.fromObject({
-                            interactiveMessage: {
-                                body: { text: sessionId },
-                                footer: { text: '' },
-                                nativeFlowMessage: {
-                                    messageVersion: 1,
-                                    buttons: [{
-                                        name: 'cta_copy',
-                                        buttonParamsJson: JSON.stringify({ display_text: 'Copy Session id', copy_code: sessionId })
-                                    }],
-                                    messageParamsJson: ''
-                                }
-                            }
-                        }), { userJid: client.user.id });
-
-                        throw new Error('plain-fallback');
-                        quotedMsg = sessionMsg;
-                    } catch (sendError) {
-                        try { quotedMsg = await client.sendMessage(userJid, { text: sessionId }); } catch {}
-                    }
+                    try { quotedMsg = await client.sendMessage(userJid, { text: sessionId }); } catch {}
 
                     try {
                         await client.sendMessage(userJid, {

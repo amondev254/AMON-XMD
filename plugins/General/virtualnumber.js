@@ -1,5 +1,4 @@
 import axios from 'axios';
-import { generateWAMessageFromContent } from '@whiskeysockets/baileys';
 import { sendInteractive } from '../../lib/sendInteractive.js';
 
 const THUMB = 'https://img2.pixhost.to/images/9055/745533062_rafaofficial.jpg';
@@ -11,47 +10,6 @@ const sendGachaResult = async (client, m, nomor, negara, bendera, prefix) => {
         `*GACHA VIRTUAL NUMBER* \n\n` +
         `◦ Number :\n${nomor}\n\n` +
         `◦ Country :\n${negara} ${bendera}`;
-
-    try {
-        const msg = generateWAMessageFromContent(
-            m.chat,
-            {
-                interactiveMessage: {
-                    body: { text: title },
-                    footer: { text: '> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 𝐀ᴍᴏɴ 𝐃ᴇᴠ ・ 𝐀𝐌𝐎𝐍-𝐗𝐌𝐃' },
-                    nativeFlowMessage: {
-                        messageVersion: 1,
-                        buttons: [
-                            {
-                                name: 'cta_copy',
-                                buttonParamsJson: JSON.stringify({
-                                    display_text: 'Copy Number',
-                                    copy_code: nomor
-                                })
-                            },
-                            {
-                                name: 'quick_reply',
-                                buttonParamsJson: JSON.stringify({
-                                    display_text: '🔄 Generate New',
-                                    id: `${prefix}virtualnumber`
-                                })
-                            },
-                            {
-                                name: 'quick_reply',
-                                buttonParamsJson: JSON.stringify({
-                                    display_text: '💬 Check OTP',
-                                    id: `${prefix}virtualnumber otp ${nomor}`
-                                })
-                            }
-                        ]
-                    }
-                }
-            },
-            { userJid: client.user?.id }
-        );
-        throw new Error('plain-fallback');
-        return;
-    } catch {}
 
     await client.sendMessage(m.chat, { text: `${title}
 ▸ ${prefix}virtualnumber — Generate new

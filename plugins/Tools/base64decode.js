@@ -1,4 +1,3 @@
-import { generateWAMessageFromContent, proto } from '@whiskeysockets/baileys';
 import { sendInteractive } from '../../lib/sendInteractive.js';
 
 export default {
@@ -40,25 +39,6 @@ export default {
         const resultText = `╭❖✦〔 ʙᴀꜱᴇ64 ᴅᴇᴄᴏᴅᴇ 〕✦❖
 ▸ 📥 Input (Base64):\n▸ ${input.slice(0, 60)}${input.length > 60 ? '...' : ''}\n▸ \n▸ 📤 Decoded:\n▸ \n${decoded}\n╰✦❖━━━━━━━━━━━━━━━\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 𝐀ᴍᴏɴ 𝐃ᴇᴠ ・ 𝐀𝐌𝐎𝐍-𝐗𝐌𝐃`;
 
-        try {
-            const msg = await generateWAMessageFromContent(m.chat, proto.Message.fromObject({
-                interactiveMessage: {
-                    body: { text: resultText },
-                    footer: { text: '' },
-                    nativeFlowMessage: {
-                        buttons: [{
-                            name: 'cta_copy',
-                            buttonParamsJson: JSON.stringify({ display_text: '📋 Copy Decoded', copy_code: decoded })
-                        }],
-                        messageParamsJson: ''
-                    }
-                }
-            }), { userJid: client.user.id });
-            await client.sendMessage(m.chat, { react: { text: '✅', key: m.reactKey } });
-
-            throw new Error('plain-fallback');
-        } catch {
-            await sendInteractive(client, m, resultText);
-        }
+        await sendInteractive(client, m, resultText);
     }
 };

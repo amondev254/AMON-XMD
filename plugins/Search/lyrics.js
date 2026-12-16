@@ -1,5 +1,4 @@
 import fetch from 'node-fetch';
-import { generateWAMessageFromContent } from '@whiskeysockets/baileys';
 import { sendInteractive } from '../../lib/sendInteractive.js';
 
 const box = (title, body) => `╭❖✦〔 ${title} 〕✦❖\n${body}\n╰✦❖━━━━━━━━━━━━━━━\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 𝐀ᴍᴏɴ 𝐃ᴇᴠ ・ 𝐀𝐌𝐎𝐍-𝐗𝐌𝐃`;
@@ -47,33 +46,8 @@ export default async (context) => {
     const bodyText = box('LYRICS', `▸ ${songTitle} - ${artistName}\n▸ \n${cleanLyrics}`);
     const copyCode = `${songTitle} - ${artistName}\n\n${cleanLyrics}`.slice(0, 4096);
 
-    try {
-      const msg = generateWAMessageFromContent(
-        m.chat,
-        {
-          interactiveMessage: {
-            body: { text: bodyText },
-            footer: { text: '' },
-            nativeFlowMessage: {
-              buttons: [
-                {
-                  name: 'cta_copy',
-                  buttonParamsJson: JSON.stringify({
-                    display_text: '📋 Copy Lyrics',
-                    copy_code: copyCode
-                  })
-                }
-              ]
-            }
-          }
-        }
-      );
-      throw new Error('plain-fallback');
-      await client.sendMessage(m.chat, { react: { text: '✅', key: m.reactKey } }).catch(() => {});
-    } catch {
-      await client.sendMessage(m.chat, { react: { text: '✅', key: m.reactKey } });
-      await client.sendMessage(m.chat, { text: bodyText });
-    }
+    await client.sendMessage(m.chat, { react: { text: '✅', key: m.reactKey } });
+    await client.sendMessage(m.chat, { text: bodyText });
   } catch (error) {
     await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
     await sendInteractive(client, m, box('LYRICS ERROR', `▸ Can't get lyrics for "${text}".`));

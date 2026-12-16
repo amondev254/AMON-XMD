@@ -9,31 +9,14 @@ export default {
 
     try {
       await client.sendMessage(m.chat, { react: { text: '⌛', key: m.reactKey } });
-      await client.sendMessage(m.chat, {
-        text: `╭❖✦〔 ᴍᴇɴᴜ 〕✦❖
-▸ Choose an option from the list:\n╰✦❖━━━━━━━━━━━━━━━\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 𝐀ᴍᴏɴ 𝐃ᴇᴠ ・ 𝐀𝐌𝐎𝐍-𝐗𝐌𝐃`,
-        footer: 'AMON-XMD Bot',
-        sections: [
-          {
-            title: 'General Commands',
-            rows: [
-              { title: 'Help', rowId: '.help', description: 'Get bot commands' },
-              { title: 'Ping', rowId: '.ping', description: 'Check bot speed' },
-              { title: 'Info', rowId: '.info', description: 'View bot details' }
-            ]
-          },
-          {
-            title: 'Fun Commands',
-            rows: [
-              { title: 'Random Fact', rowId: '.fact', description: 'Get a fun fact' },
-              { title: 'Joke', rowId: '.joke', description: 'Hear a joke' }
-            ]
-          }
-        ],
-        buttonText: 'Open Menu',
-        headerType: 1,
-        viewOnce: true
-      });
+      await client.sendMessage(m.chat, { text: `╭❖✦〔 ᴍᴇɴᴜ 〕✦❖
+▸ Choose an option from the list:
+▸ .help - Get bot commands
+▸ .ping - Check bot speed
+▸ .info - View bot details
+▸ .fact - Get a fun fact
+▸ .joke - Hear a joke
+╰✦❖━━━━━━━━━━━━━━━\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 𝐀ᴍᴏɴ 𝐃ᴇᴠ ・ 𝐀𝐌𝐎𝐍-𝐗𝐌𝐃` });
 
     } catch (error) {
     await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});

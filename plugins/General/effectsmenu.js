@@ -1,5 +1,3 @@
-import { generateWAMessageFromContent, proto } from '@whiskeysockets/baileys';
-
 const EFFECT_CMDS = [
     'glossysilver','glitchtext','advancedglow','neonglitch','gradienttext','glowingtext',
     'luxurygold','multicolored','galaxytext','makingneon','writetext','underwater',

@@ -50,12 +50,12 @@ export default {
             const greeting = getGreeting();
             const platform = await detectHostingPlatform(getPlatform());
 
-            const text = `╭❖✦〔 ᴘɪɴɢ 〕✦❖\n▸ ${greeting}, ${displayName}\n▸ Prefix : ${prefix || '.'}\n╰✦❖━━━━━━━━━━━━━━━\n\n╭❖✦〔 Ɪɴꜰᴏ 〕✦❖\n▸ 𝐋𝐚𝐭𝐞𝐧𝐜𝐲 : ${responseSpeed}ms\n▸ 𝐒𝐞𝐫𝐯𝐞𝐫 𝐓𝐢𝐦𝐞 : ${new Date().toLocaleString()}\n▸ 𝐔𝐩𝐭𝐢𝐦𝐞 : ${formatUptime(process.uptime())}\n▸ 𝐌𝐞𝐦𝐨𝐫𝐲 : ${usedMB}/${totalMB} MB\n▸ 𝐍𝐨𝐝𝐞𝐉𝐒 : ${process.version}\n▸ 𝐏𝐥𝐚𝐭𝐟𝐨𝐫𝐦 : ${platform}\n╰✦❖━━━━━━━━━━━━━━━\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 𝐀ᴍᴏɴ 𝐃ᴇᴠ ・ 𝐀𝐌𝐎𝐍-𝐗𝐌𝐃`;
+            const text = `╭❖✦〔 ʀᴇꜱᴘᴏɴꜱᴇ ᴛɪᴍᴇ 〕✦❖\n▸ ${greeting}, ${displayName}\n▸ Prefix : ${prefix || '.'}\n╰✦❖━━━━━━━━━━━━━━━\n\n╭❖✦〔 ꜱᴛᴀᴛᴜꜱ 〕✦❖\n▸ Speed : ${responseSpeed}ms\n▸ Time : ${new Date().toLocaleString()}\n▸ Uptime : ${formatUptime(process.uptime())}\n▸ Memory : ${usedMB}/${totalMB} MB\n▸ Node : ${process.version}\n▸ Platform : ${platform}\n╰✦❖━━━━━━━━━━━━━━━\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 𝐀ᴍᴏɴ 𝐃ᴇვ ・ 𝐀𝐌𝐎𝐍-𝐗𝐌𝐃`;
 
             await sendInteractive(client, m, text);
             await client.sendMessage(m.chat, { react: { text: '✅', key: m.reactKey } });
         } catch (error) {
-            await m.reply(`╭❖✦〔 ᴘɪɴɢ 〕✦❖\n▸ Something broke. Shocker.\n▸ ${error.message}\n╰✦❖━━━━━━━━━━━━━━━\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 𝐀ᴍᴏɴ 𝐃ᴇᴠ ・ 𝐀𝐌𝐎𝐍-𝐗𝐌𝐃`);
+            await m.reply(`╭❖✦〔 ʀᴇꜱᴘᴏɴꜱᴇ 〕✦❖\n▸ Ping failed.\n▸ ${error.message}\n╰✦❖━━━━━━━━━━━━━━━\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 𝐀ᴍᴏɴ 𝐃ᴇᴠ ・ 𝐀𝐌𝐎𝐍-𝐗𝐌𝐃`);
         }
     }
 };

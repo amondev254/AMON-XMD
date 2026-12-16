@@ -1,4 +1,3 @@
-import { generateWAMessageFromContent } from '@whiskeysockets/baileys';
 import { sendInteractive } from '../../lib/sendInteractive.js';
 
 export default {
@@ -19,33 +18,7 @@ export default {
                     const groupId = m.chat;
                     await client.sendMessage(m.chat, { react: { text: '✅', key: m.reactKey } });
                     const bodyText = `╭❖✦〔 ɢƦᴏᴜᴘ ᴊꞮᴅ 〕✦❖\n▸ *Group ID:* \`${groupId}\`\n╰✦❖━━━━━━━━━━━━━━━`;
-                    try {
-                        const msg = generateWAMessageFromContent(
-                            m.chat,
-                            {
-                                interactiveMessage: {
-                                    body: { text: bodyText },
-                                    footer: { text: `` },
-                                    nativeFlowMessage: {
-                                        messageVersion: 1,
-                                        buttons: [
-                                            {
-                                                name: `cta_copy`,
-                                                buttonParamsJson: JSON.stringify({
-                                                    display_text: "Copy Group ID",
-                                                    copy_code: groupId
-                                                })
-                                            }
-                                        ]
-                                    }
-                                }
-                            },
-                            { userJid: client.user?.id }
-                        );
-                        throw new Error('plain-fallback');
-                    } catch {
-                        await sendInteractive(client, m, bodyText + `\n\nCopy this ID: \`${groupId}\``);
-                    }
+                    await sendInteractive(client, m, bodyText + `\n\nCopy this ID: \`${groupId}\``);
                     return;
                 }
                 await client.sendMessage(m.chat, { react: { text: '', key: m.reactKey } }).catch(() => {});
@@ -83,34 +56,8 @@ export default {
             await client.sendMessage(m.chat, { react: { text: ``, key: m.reactKey } });
 
             const bodyText = "╭❖✦〔 " + ᴛʏᴘᴇ + ` ᴊꞮᴅ 〕✦❖\n▸ *Link:* ` + link + "\n▸ *" + type + " ID:* \`" + id + "\`\n╰✦❖━━━━━━━━━━━━━━━";
-            try {
-                const msg = generateWAMessageFromContent(
-                    m.chat,
-                    {
-                        interactiveMessage: {
-                            body: { text: bodyText },
-                            footer: { text: `` },
-                            nativeFlowMessage: {
-                                messageVersion: 1,
-                                buttons: [
-                                    {
-                                        name: `cta_copy`,
-                                        buttonParamsJson: JSON.stringify({
-                                            display_text: "Copy " + type + " ID",
-                                            copy_code: id
-                                        })
-                                    }
-                                ]
-                            }
-                        }
-                    },
-                    { userJid: client.user?.id }
-                );
-                await client.sendMessage(m.chat, { react: { text: `✅`, key: m.reactKey } });
-                throw new Error('plain-fallback');
-            } catch {
-                await sendInteractive(client, m, bodyText + "\n\nCopy this ID: \`" + id + "\`");
-            }
+            await client.sendMessage(m.chat, { react: { text: `✅`, key: m.reactKey } });
+            await sendInteractive(client, m, bodyText + "\n\nCopy this ID: \`" + id + "\`");
 
         } catch (error) {
             console.error(`CheckID error:`, error);

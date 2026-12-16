@@ -1,5 +1,4 @@
 import { randomUUID } from 'node:crypto';
-import { generateWAMessageFromContent } from '@whiskeysockets/baileys';
 import { sendInteractive } from '../../lib/sendInteractive.js';
 
 const IMG = 'https://upload.lntrl.dev/f/beypeyg.jpg';

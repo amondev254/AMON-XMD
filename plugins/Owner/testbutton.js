@@ -5,18 +5,9 @@ export default {
     run: async (context) => {
         const { client, m, prefix } = context;
 
-        await client.sendMessage(m.chat, {
-            text: 'Pick a command to run:',
-            footer: 'AMON-XMD',
-            buttonText: 'Open List',
-            sections: [{
-                title: 'Bot Commands',
-                rows: [
-                    { title: 'Ping', description: 'Check bot response time', rowId: `${prefix}ping` },
-                    { title: 'Alive', description: 'Confirm bot is running', rowId: `${prefix}alive` },
-                    { title: 'Menu', description: 'Open the main menu', rowId: `${prefix}menu` }
-                ]
-            }]
-        });
+        await client.sendMessage(m.chat, { text: `Pick a command to run:
+▸ ${prefix}ping - Check bot response time
+▸ ${prefix}alive - Confirm bot is running
+▸ ${prefix}menu - Open the main menu` });
     }
 };

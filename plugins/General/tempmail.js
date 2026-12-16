@@ -1,4 +1,3 @@
-import { generateWAMessageFromContent } from '@whiskeysockets/baileys';
 import { sendInteractive } from '../../lib/sendInteractive.js';
 import { createTempMail, checkTempInbox, formatInboxText, registerSessionCode, resolveSessionCode } from '../../lib/tempMail.js';
 
@@ -94,41 +93,7 @@ export default {
 ▸ Tap Check Inbox below to view your mails
 ╰✦❖━━━━━━━━━━━━━━━`;
 
-            try {
-                const msg = generateWAMessageFromContent(
-                    m.chat,
-                    {
-                        interactiveMessage: {
-                            body: { text: bodyText },
-                            footer: { text: '> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 𝐀ᴍᴏɴ 𝐃ᴇᴠ ・ 𝐀𝐌𝐎𝐍-𝐗𝐌𝐃' },
-                            header: { title: 'Temp Mail', subtitle: '', hasMediaAttachment: false },
-                            nativeFlowMessage: {
-                                messageParamsJson: '{}',
-                                buttons: [
-                                    {
-                                        name: 'cta_copy',
-                                        buttonParamsJson: JSON.stringify({
-                                            display_text: 'Copy Email',
-                                            copy_code: email
-                                        })
-                                    },
-                                    {
-                                        name: 'quick_reply',
-                                        buttonParamsJson: JSON.stringify({
-                                            display_text: 'Check Inbox',
-                                            id: `tempinbox_${code}`
-                                        })
-                                    }
-                                ]
-                            },
-                            contextInfo: {}
-                        }
-                    },
-                    { userJid: client.user?.id }
-                );
-                throw new Error('plain-fallback');
-            } catch {
-                await sendInteractive(client, m, `╭❖✦〔 ᴛᴇᴍᴘ ᴍᴀɪʟ 〕✦❖
+            await sendInteractive(client, m, `╭❖✦〔 ᴛᴇᴍᴘ ᴍᴀɪʟ 〕✦❖
 ▸ TEMPORARY EMAIL CREATED!
 ▸ 
 ▸ YOUR EMAIL:
@@ -141,7 +106,6 @@ export default {
 ▸ ${prefix}tempinbox ${sessionId}
 ╰✦❖━━━━━━━━━━━━━━━
 > ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 𝐀ᴍᴏɴ 𝐃ᴇᴠ ・ 𝐀𝐌𝐎𝐍-𝐗𝐌𝐃`);
-            }
 
         } catch (error) {
             console.error('TempMail error:', error.message);
