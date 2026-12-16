@@ -95,7 +95,6 @@ import express from 'express';
 import PhoneNumber from 'awesome-phonenumber';
 import { imageToWebp, videoToWebp, writeExifImg, writeExifVid } from './lib/exif.js';
 import { isUrl, generateMessageTag, getBuffer, getSizeMedia, fetchJson, sleep } from './lib/botFunctions.js';
-import authenticationn from './auth/auth.js';
 import { smsg } from './handlers/smsg.js';
 import { rememberPoll } from './lib/pollSecrets.js';
 import { recordChannelPost, pickMediaFields } from './lib/groupStatusStore.js';
@@ -487,7 +486,6 @@ async function startAmon() {
     if (!fs.existsSync(sessionName)) fs.mkdirSync(sessionName, { recursive: true });
 
     await commandsReady;
-    await authenticationn();
     await restoreFromGist().catch(e => console.log('❌ [DB RESTORE]:', e.message));
 
     if (global._amonReconnectTimer) {
