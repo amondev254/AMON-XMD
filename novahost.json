@@ -1,0 +1,19 @@
+{
+  "name": "AMON-XMD",
+  "logo": "https://i.ibb.co/G3bxw2xx/amon.jpg",
+  "description": "AMON-XMD — a lightning-fast multi-device WhatsApp bot built on Node.js & Baileys by Amon (amondev254).",
+  "platform": "whatsapp",
+  "runtime": "node",
+  "version": "18",
+  "main": "index.js",
+  "start": "node index.js",
+  "install": "npm install",
+  "memory_limit": "150MB",
+  "env": {
+    "SESSION": {
+      "description": "Your WhatsApp session ID. Generate it from your session website.",
+      "required": true,
+      "type": "string"
+    }
+  }
+}
