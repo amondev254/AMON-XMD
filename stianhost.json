@@ -9,7 +9,7 @@
   "install": "npm install",
   "memory_limit": "150MB",
   "env": {
-    "SESSION_ID": {
+    "SESSION": {
       "description": "Your WhatsApp session ID. Generate it from your session website.",
       "required": true,
       "type": "string"
