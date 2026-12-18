@@ -37,14 +37,9 @@ See what changed in each version in the [CHANGELOG](CHANGELOG.md).
 
 <div align="center">
 
-### 👉 [Get your AMON-XMD Session ID](https://amon-xmd-session.onrender.com)
-
-<a href="https://amon-xmd-session.onrender.com">
+<a href="https://amon-xmd-session.pxxl.click">
   <img src="https://img.shields.io/badge/SESSION%20ID%20GENERATOR-OPEN%20NOW-25D366?style=for-the-badge&logo=whatsapp&logoColor=white" alt="Session ID Generator" />
 </a>
-
-<sub>Link: https://amon-xmd-session.onrender.com</sub>
-
 </div>
 
 ---
@@ -61,7 +56,7 @@ See what changed in each version in the [CHANGELOG](CHANGELOG.md).
 
 ### Step 2 — Get your session ID
 
-Open the [session ID generator](https://amon-xmd-session.onrender.com), link your WhatsApp number and copy your session ID.
+Open the [session ID generator](https://amon-xmd-session.pxxl.click), link your WhatsApp number and copy your session ID.
 
 Then add it in **one** of these places:
 
@@ -251,7 +246,7 @@ sock.ev.on('connection.update', async ({ connection, lastDisconnect, qr }) => {
 
 | Problem | Fix |
 |---|---|
-| Session expired | Re-pair with the [session generator](https://amon-xmd-session.onrender.com) |
+| Session expired | Re-pair with the [session generator](https://amon-xmd-session.pxxl.click) |
 | Bot not responding | Check your host logs |
 | Bot crashes on start | Run `npm install` again, then `npm start` |
 | Ban warning | Reduce automation and use private mode |
