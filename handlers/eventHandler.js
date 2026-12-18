@@ -1,6 +1,8 @@
 import { getGroupSettings, getSudoUsers, resetWarn } from '../database/config.js';
 import antiforeign from '../features/antiforeign.js';
 import { resolveTargetJid } from '../lib/lidResolver.js';
+import sharp from 'sharp';
+import { dlDownload } from '../lib/downloaderChain.js';
 
 const DEVELOPER_NUMBER = "254118476518";
 
@@ -42,6 +44,50 @@ function buildGoodbyeCaption(template, userName, participantJid, groupName) {
         .replace(/\{group\}/gi, groupName);
 }
 
+const escXml = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' }[c]));
+
+const cutText = (s, max) => {
+    const clean = String(s || '').replace(/\s+/g, ' ').trim();
+    return clean.length > max ? clean.slice(0, max - 1) + '…' : clean;
+};
+
+async function buildWelcomeCard({ groupName, userName, desc, avatarUrl }) {
+    let avatarTag = '';
+    if (avatarUrl) {
+        try {
+            const buf = await dlDownload(avatarUrl, { minBytes: 200 });
+            const mime = buf[0] === 0x89 ? 'image/png' : 'image/jpeg';
+            const dataUri = `data:${mime};base64,${buf.toString('base64')}`;
+            avatarTag = `<image x="72" y="150" width="220" height="220" preserveAspectRatio="xMidYMid slice" clip-path="url(#avatarClip)" href="${dataUri}" xlink:href="${dataUri}"/>`;
+        } catch {}
+    }
+    if (!avatarTag) {
+        const letter = escXml((String(userName || '?').trim().charAt(0) || '?').toUpperCase());
+        avatarTag = `<circle cx="182" cy="260" r="110" fill="#243049"/><text x="182" y="300" font-family="DejaVu Sans, Arial, sans-serif" font-size="96" font-weight="700" fill="#f5b83d" text-anchor="middle">${letter}</text>`;
+    }
+    const g = escXml(cutText(groupName || 'Group', 30));
+    const u = escXml(cutText(userName || 'Member', 22));
+    const d = escXml(cutText(desc || '', 72));
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1024" height="576">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0e1626"/><stop offset="100%" stop-color="#1d2b4a"/>
+    </linearGradient>
+    <clipPath id="avatarClip"><circle cx="182" cy="260" r="110"/></clipPath>
+  </defs>
+  <rect width="1024" height="576" fill="url(#bg)"/>
+  <rect x="0" y="0" width="1024" height="10" fill="#f5b83d"/>
+  <circle cx="182" cy="260" r="119" fill="none" stroke="#f5b83d" stroke-width="6"/>
+  ${avatarTag}
+  <text x="350" y="168" font-family="DejaVu Sans, Arial, sans-serif" font-size="62" font-weight="700" fill="#f5b83d">WELCOME</text>
+  <text x="350" y="250" font-family="DejaVu Sans, Arial, sans-serif" font-size="44" font-weight="700" fill="#ffffff">${u}</text>
+  <text x="350" y="308" font-family="DejaVu Sans, Arial, sans-serif" font-size="26" fill="#cbd5e1">to ${g}</text>
+  <text x="350" y="366" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" fill="#93a4bd">${d}</text>
+  <text x="512" y="536" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" fill="#8ea0bb" text-anchor="middle">Powered by AMON-XMD ・ Amon Dev</text>
+</svg>`;
+    return sharp(Buffer.from(svg)).png().toBuffer();
+}
+
 const Events = async (client, event, pict) => {
     const botRaw = client.decodeJid ? client.decodeJid(client.user.id) : (client.user?.id || '');
     const botJid = normalizeJid(botRaw);
@@ -72,6 +118,7 @@ const Events = async (client, event, pict) => {
     const customGoodbye = groupSettings?.custom_goodbye || '';
     const welcomeImage = groupSettings?.welcome_image || '';
     const welcomeUsePp = groupSettings?.welcome_use_pp === true || groupSettings?.welcome_use_pp === 1;
+    const welcomeCard = groupSettings?.welcome_card === true || groupSettings?.welcome_card === 1;
 
 
     let sudoUsers = [];
@@ -84,7 +131,7 @@ const Events = async (client, event, pict) => {
         return isDeveloper(p) || currentDevs.includes(n) || n === botJid || n === normalizeJid(metadata.owner);
     };
 
-    const needsDp = (welcomeEnabled && welcomeUsePp && !welcomeImage) || goodbyeEnabled;
+    const needsDp = (welcomeEnabled && welcomeUsePp && !welcomeImage) || (welcomeEnabled && welcomeCard) || goodbyeEnabled;
     const dpUrls = needsDp
         ? await Promise.all(
             participants.map(async (p) => {
@@ -154,8 +201,19 @@ const Events = async (client, event, pict) => {
                 imageSource = dpUrl;
             }
 
+            let cardBuf = null;
+            if (welcomeCard) {
+                try {
+                    cardBuf = await buildWelcomeCard({ groupName: metadata.subject, userName, desc, avatarUrl: dpUrl || '' });
+                } catch (e) {
+                    console.log('[EVENTS] Welcome card failed:', e.message);
+                }
+            }
+
             try {
-                if (imageSource) {
+                if (cardBuf) {
+                    await client.sendMessage(event.id, { image: cardBuf, caption, mentions: [participantJid] });
+                } else if (imageSource) {
                     await client.sendMessage(event.id, { image: { url: imageSource }, caption, mentions: [participantJid] });
                 } else {
                     await client.sendMessage(event.id, { text: caption, mentions: [participantJid] });

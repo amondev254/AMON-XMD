@@ -49,7 +49,7 @@ const _GS_DEFAULTS = {
     warn_limit: 3, antiforeign: 0, custom_welcome: '', custom_goodbye: '', trusted_links: '[]',
     antisticker: 'off', antispam: 'off', antibot: 'off',
     antibadword: 'off', bad_words: '[]', antigroupstatus: 'off', welcome_image: '', antilinkgc: 'off', stealth: 0,
-    antighost: 0, antighost_days: 7, antighost_mode: 'report', antighost_last: 0
+    antighost: 0, antighost_days: 7, antighost_mode: 'report', antighost_last: 0, rules: '', welcome_card: 0
 };
 
 function _jsonOp(type, sql, params) {
@@ -177,6 +177,7 @@ const PG_SCHEMA = [
         antispam TEXT DEFAULT 'off', antibot TEXT DEFAULT 'off',
         antibadword TEXT DEFAULT 'off', bad_words TEXT DEFAULT '[]', antigroupstatus TEXT DEFAULT 'off',
         welcome_image TEXT DEFAULT '', antilinkgc TEXT DEFAULT 'off', stealth INTEGER DEFAULT 0,
+        welcome_card INTEGER DEFAULT 0, rules TEXT DEFAULT '',
         antighost INTEGER DEFAULT 0, antighost_days INTEGER DEFAULT 7, antighost_mode TEXT DEFAULT 'report', antighost_last BIGINT DEFAULT 0
     )`,
     `CREATE TABLE IF NOT EXISTS conversation_history (
@@ -237,6 +238,8 @@ async function tryInitPg() {
             `ALTER TABLE group_settings ADD COLUMN IF NOT EXISTS antighost_days INTEGER DEFAULT 7`,
             `ALTER TABLE group_settings ADD COLUMN IF NOT EXISTS antighost_mode TEXT DEFAULT 'report'`,
             `ALTER TABLE group_settings ADD COLUMN IF NOT EXISTS antighost_last BIGINT DEFAULT 0`,
+            `ALTER TABLE group_settings ADD COLUMN IF NOT EXISTS welcome_card INTEGER DEFAULT 0`,
+            `ALTER TABLE group_settings ADD COLUMN IF NOT EXISTS rules TEXT DEFAULT ''`,
         ];
         for (const a of alters) { try { await pool.query(a); } catch {} }
         setInterval(() => { pool.query('SELECT 1').catch(() => {}); }, 3 * 60 * 1000);
@@ -335,6 +338,8 @@ async function getGroupSettings(jid) {
         bad_words: row.bad_words || '[]',
         antigroupstatus: row.antigroupstatus || 'off',
         welcome_image: row.welcome_image || '',
+        welcome_card: !!row.welcome_card,
+        rules: row.rules || '',
         antilinkgc: row.antilinkgc || 'off',
         stealth: !!row.stealth,
         antighost: !!row.antighost,
@@ -348,6 +353,7 @@ async function getGroupSettings(jid) {
         antisticker: 'off', antispam: 'off', antibot: 'off',
         antibadword: 'off', bad_words: '[]', antigroupstatus: 'off',
         welcome_image: '', antilinkgc: 'off', stealth: false,
+        welcome_card: false, rules: '',
         antighost: false, antighost_days: 7, antighost_mode: 'report', antighost_last: 0
     };
     cache.groupSettings.set(jid, { data, time: Date.now() });
