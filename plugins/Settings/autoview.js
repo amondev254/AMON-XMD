@@ -1,0 +1,56 @@
+import { generateWAMessageFromContent } from '@whiskeysockets/baileys';
+import { getSettings, updateSetting } from '../../database/config.js';
+import ownerMiddleware from '../../utils/botUtil/Ownermiddleware.js';
+import { getDeviceMode } from '../../lib/deviceMode.js';
+import { sendInteractive } from '../../lib/sendInteractive.js';
+
+export default async (context) => {
+  await ownerMiddleware(context, async () => {
+    const { client, m, args, prefix } = context;
+        await client.sendMessage(m.chat, { react: { text: '⌛', key: m.reactKey } });
+
+    const formatStylishReply = (title, message) => {
+      return `╭❖✦〔 ${title} 〕✦❖
+▸ ${message}\n╰✦❖━━━━━━━━━━━━━━━\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 𝐀ᴍᴏɴ 𝐃ᴇᴠ ・ 𝐀𝐌𝐎𝐍-𝐗𝐌𝐃`;
+    };
+
+    try {
+      const settings = await getSettings();
+
+      const value = args[0]?.toLowerCase();
+      const _ON = new Set(['on','enable','enabled','activate','activated','true','1','yes','start']);
+          const _OFF = new Set(['off','disable','disabled','deactivate','deactivated','false','0','no','stop']);
+
+        if (_ON.has(value) || _OFF.has(value)) {
+        const newState = _ON.has(value);
+        if (settings.autoview === newState) {
+          return await client.sendMessage(
+            m.chat,
+            { text: formatStylishReply('AUTOVIEW', `Autoview Status is already ${value.toUpperCase()}.\n▸ \n▸ 📌 Usage: ${prefix}autoview on | ${prefix}autoview off`) },
+            { ad: true }
+          );
+        }
+
+        await updateSetting('autoview', newState);
+        await client.sendMessage(m.chat, { react: { text: '✅', key: m.reactKey } });
+        return await client.sendMessage(
+          m.chat,
+          { text: formatStylishReply('AUTOVIEW', `Autoview Status ${value.toUpperCase()}! ${newState ? 'Statuses are now viewed automatically. ⚡' : 'Auto status view is now off.'}\n▸ \n▸ 📌 Usage: ${prefix}autoview on | ${prefix}autoview off`) },
+          { ad: true }
+        );
+      }
+
+          await client.sendMessage(m.chat, { react: { text: '📋', key: m.reactKey } });
+          await sendInteractive(client, m, `╭❖✦〔 ᴀᴜᴛᴏᴠꞮᴇᴡ 〕✦❖
+▸ Status: ${settings.autoview ? 'ON ✅' : 'OFF ❌'}\n▸ \n▸ Options:\n▸ ${prefix}autoview on\n▸ ${prefix}autoview off\n╰✦❖━━━━━━━━━━━━━━━`);
+
+    } catch (error) {
+    await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
+      await client.sendMessage(
+        m.chat,
+        { text: formatStylishReply('AUTOVIEW', 'Could not update Autoview. Try again later.') },
+        { ad: true }
+      );
+    }
+  });
+};

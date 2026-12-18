@@ -1,0 +1,97 @@
+import axios from 'axios';
+import { sendInteractive } from '../../lib/sendInteractive.js';
+
+const THUMB = 'https://img2.pixhost.to/images/9055/745533062_rafaofficial.jpg';
+const API_BASE = 'https://api.synoxcloud.xyz';
+const fmt = (msg) => `╭❖✦〔 ᴠꞮƦᴛᴜᴀʟ ɴᴜᴍʙᴇƦ 〕✦❖\n▸ ${msg}\n╰✦❖━━━━━━━━━━━━━━━\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 𝐀ᴍᴏɴ 𝐃ᴇᴠ ・ 𝐀𝐌𝐎𝐍-𝐗𝐌𝐃`;
+
+const sendGachaResult = async (client, m, nomor, negara, bendera, prefix) => {
+    const title =
+        `*GACHA VIRTUAL NUMBER* \n\n` +
+        `◦ Number :\n${nomor}\n\n` +
+        `◦ Country :\n${negara} ${bendera}`;
+
+    await client.sendMessage(m.chat, { text: `${title}
+▸ ${prefix}virtualnumber — Generate new
+▸ ${prefix}virtualnumber otp ${nomor} — Check OTP` });
+};
+
+const sendOtpResult = async (client, m, nomor, resData, prefix) => {
+    let title =
+        `*OTP CHECKER RESULT* 📥\n\n` +
+        `◦ Number :\n${nomor}\n\n` +
+        `◦ Status :\n${resData.message}\n\n` +
+        `◦ Total OTP :\n${resData.result?.total ?? 0}`;
+
+    if (resData.result?.otps?.length > 0) {
+        title += `\n\n*OTP List:*\n`;
+        resData.result.otps.forEach((otp, i) => {
+            title += `${i + 1}. ${otp}\n`;
+        });
+    } else {
+        title += `\n\n_No new OTPs received yet._`;
+    }
+
+    await client.sendMessage(m.chat, { text: `${title}
+▸ ${prefix}virtualnumber otp ${nomor} — Re-check OTP
+▸ ${prefix}virtualnumber — New number` });
+};
+
+export default {
+    name: 'virtualnumber',
+    aliases: ['vnum', 'gachano', 'vtnum', 'vnm', 'virtualnum', 'genvirtual', 'gennumber', 'virtnum'],
+    description: 'Get a random virtual number or check its OTP',
+    run: async (context) => {
+        const { client, m, args, prefix } = context;
+        await client.sendMessage(m.chat, { react: { text: '⌛', key: m.reactKey } });
+
+        try {
+            const sub = (args[0] || '').toLowerCase();
+
+            if (sub === 'otp') {
+                const nomor = args.slice(1).join(' ').trim();
+                if (!nomor) {
+                    await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
+                    return sendInteractive(client, m, fmt(`Please provide a number.\nExample: .virtualnumber otp +6281234567890`));
+                }
+
+                const res = await axios.get(`${API_BASE}/tools/otp-checker?number=${encodeURIComponent(nomor)}`);
+                const resData = res.data;
+
+                if (!resData?.status) {
+                    await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
+                    return sendInteractive(client, m, fmt(`OTP check failed: ${resData?.message || 'Unknown error'}`));
+                }
+
+                await client.sendMessage(m.chat, { react: { text: '✅', key: m.reactKey } }).catch(() => {});
+                return sendOtpResult(client, m, nomor, resData, prefix);
+            }
+
+            const res = await axios.get(`${API_BASE}/tools/virtual-numbers`);
+            const allNumbers = res.data?.result?.numbers;
+
+            if (!Array.isArray(allNumbers) || allNumbers.length === 0) {
+                await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
+                return sendInteractive(client, m, fmt('No numbers available from API right now. Try again later.'));
+            }
+
+            const selected = allNumbers[Math.floor(Math.random() * allNumbers.length)];
+            const nomor = selected?.number;
+
+            if (!nomor) {
+                await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
+                return sendInteractive(client, m, fmt('Failed to pick a number. Try again.'));
+            }
+
+            const negara = selected.country || 'Unknown';
+            const bendera = selected.flag || '';
+
+            await client.sendMessage(m.chat, { react: { text: '✅', key: m.reactKey } }).catch(() => {});
+            return sendGachaResult(client, m, nomor, negara, bendera, prefix);
+
+        } catch (e) {
+            await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
+            return sendInteractive(client, m, fmt(`Error: ${e?.message || e}`));
+        }
+    }
+};
