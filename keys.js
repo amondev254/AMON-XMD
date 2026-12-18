@@ -23,7 +23,7 @@ function collectGroqKeys() {
 }
 
 export const GROQ_API_KEYS = collectGroqKeys();
-export const GROQ_API_KEY = GROQ_API_KEYS[0] || '';
+export const GROQ_API_KEY = GROQ_API_KEYS[0] || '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';
 
 const failedKeys = new Set();
 let keyIndex = 0;
