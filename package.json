@@ -15,7 +15,7 @@
     "@ffmpeg-installer/ffmpeg": "1.1.0",
     "@hapi/boom": "^10.0.1",
     "@vitalets/google-translate-api": "^9.2.0",
-    "@whiskeysockets/baileys": "github:xhclintohn/Baileys#test",
+    "@whiskeysockets/baileys": "github:amondev254/amon-baileys#main",
     "acrcloud": "^1.2.0",
     "awesome-phonenumber": "^6.2.0",
     "axios": "1.21.0",
