@@ -9,7 +9,7 @@
   <a href="https://github.com/amondev254/AMON-XMD/fork"><img src="https://img.shields.io/badge/-FORK-F59E0B?style=for-the-badge&logo=git&logoColor=white" alt="Fork" /></a>
   <a href="https://wa.me/254118476518"><img src="https://img.shields.io/badge/-25D366?style=for-the-badge&logo=whatsapp&logoColor=white" alt="Developer" /></a>
   <a href="https://whatsapp.com/channel/0029VbDyZnG7NoZzRQbTHY0z"><img src="https://img.shields.io/badge/-128C7E?style=for-the-badge&logo=whatsapp&logoColor=white" alt="Channel" /></a>
-  <a href="https://amon-xmd-session.pxxl.click"><img src="https://img.shields.io/badge/-SESSION%20ID-F59E0B?style=for-the-badge&logo=linktree&logoColor=white" alt="Session ID" /></a>
+  <a href="https://amon-xmd-session-vded.onrender.com"><img src="https://img.shields.io/badge/-SESSION%20ID-F59E0B?style=for-the-badge&logo=linktree&logoColor=white" alt="Session ID" /></a>
   <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/-CHANGELOG-181717?style=for-the-badge&logo=gitbook&logoColor=white" alt="Changelog" /></a>
 </div>
 
@@ -22,7 +22,7 @@
 ### 🚀 Start in 3 steps
 
 1. **Fork** the repo.
-2. **Get a session ID** at [amon-xmd-session.pxxl.click](https://amon-xmd-session.pxxl.click), or pair with a code at start.
+2. **Get a session ID** at [amon-xmd-session](https://amon-xmd-session-vded.onrender.com), or pair with a code at start.
    - Put it in env `SESSION=YOUR_ID`, or in `session.json`.
 3. **Run** on any Node.js host (panel, Render, Railway, Koyeb, Heroku, VPS):
 
