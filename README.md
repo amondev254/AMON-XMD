@@ -1,7 +1,7 @@
 <div align="center">
   <img src="amon-xmd.jpg" width="240" alt="AMON-XMD" />
 
-  <img src="https://readme-typing-svg.demolab.com?font=Orbitron&weight=900&size=42&pause=1200&color=F59E0B&center=true&vCenter=true&width=460&height=90&lines=AMON-XMD;V1.1.0" alt="AMON-XMD" />
+  <img src="https://readme-typing-svg.demolab.com?font=Orbitron&weight=900&size=42&pause=1200&color=F59E0B&center=true&vCenter=true&width=460&height=90&lines=AMON-XMD;V1.1.1" alt="AMON-XMD" />
 
   <sub><b>WHATSAPP BOT</b> &nbsp;•&nbsp; KENYA 🇰🇪 &nbsp;•&nbsp; POWERED BY AMON-BAILEYS</sub>
 

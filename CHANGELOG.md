@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.1
+
+- Fix: `setprefix none` now works at once. Commands run without a prefix on the next message.
+- `.update` now shows **AMON-BAILEYS**: version `1.1.0` instead of `Baileys 1.9.7`.
+- `.updatebails` now installs AMON-BAILEYS from this repo.
+
 ## 1.1.0
 
 - Powered by **AMON-BAILEYS**, our own Baileys library: `github:amondev254/amon-baileys`.

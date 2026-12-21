@@ -16,7 +16,7 @@ import gcPresence from '../features/gcPresence.js';
 import antitaggc from '../features/antitag.js';
 import antilink from '../features/antilink.js';
 import { getGroupSettings, updateSetting } from '../database/config.js';
-import { getCachedSettings, getCachedSudo, getCachedBanned, getCachedBannedGroups, getCachedSettingsSync, getCachedSudoSync, getCachedBannedSync, getCachedBannedGroupsSync } from '../lib/settingsCache.js';
+import { getCachedSettings, getCachedSudo, getCachedBanned, getCachedBannedGroups, getCachedSudoSync, getCachedBannedSync, getCachedBannedGroupsSync } from '../lib/settingsCache.js';
 import { botname, mycode } from '../config/settings.js';
 import { cleanupOldMessages } from '../lib/Store.js';
 import * as msgStore from '../lib/MessageStore.js';
@@ -553,15 +553,14 @@ export default async (client, m, chatUpdate, store) => {
         const rawSudoUsers = getCachedSudoSync();
         const rawBannedUsers = getCachedBannedSync();
         const rawBannedGroups = getCachedBannedGroupsSync();
-        const fetchedSettings = getCachedSettingsSync();
-        getCachedSettings().catch(() => {});
         getCachedBannedGroups().catch(() => {});
         const sudoUsers = Array.isArray(rawSudoUsers) ? rawSudoUsers : [];
         const bannedUsers = Array.isArray(rawBannedUsers) ? rawBannedUsers : [];
         const bannedGroups = Array.isArray(rawBannedGroups) ? rawBannedGroups : [];
-        let settings = fetchedSettings;
-
-        if (!settings) { try { settings = await getCachedSettings(); } catch {} if (!settings) return; }
+        // Always read settings through the cache so a changed prefix is used at once.
+        let settings = null;
+        try { settings = await getCachedSettings(); } catch {}
+        if (!settings) return;
 
         const { prefix, mode, gcpresence, antitag, antidelete: antideleteSetting, antilink: antilinkSetting, chatbotpm: chatbotpmSetting, packname, multiprefix, stealth } = settings;
 

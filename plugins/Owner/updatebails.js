@@ -6,7 +6,14 @@ import fs from 'fs';
 import path from 'path';
 
 const execAsync = promisify(exec);
-const BAILEYS_SPEC = '@whiskeysockets/baileys@github:xhclintohn/Baileys#test';
+function baileysSpec(root) {
+    try {
+        const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
+        const spec = pkg.dependencies?.['@whiskeysockets/baileys'];
+        if (spec) return '@whiskeysockets/baileys@' + spec;
+    } catch {}
+    return '@whiskeysockets/baileys@github:amondev254/amon-baileys#main';
+}
 
 function readBaileysVersion(root) {
     try {
@@ -20,7 +27,7 @@ function readBaileysVersion(root) {
 export default {
     name: 'updatebails',
     aliases: ['ub', 'updatebaileys', 'reinstall', 'npmi'],
-    description: 'Update only Baileys from the test branch, without wiping node_modules or reinstalling everything (owner/dev only)',
+    description: 'Update only AMON-BAILEYS, without wiping node_modules or reinstalling everything (owner/dev only)',
     run: async (context) => {
         await ownerMiddleware(context, async () => {
             const { client, m } = context;
@@ -32,7 +39,7 @@ export default {
             try {
                 await sendInteractive(client, m,
 `╭❖✦〔 ᴜᴘᴅᴀᴛᴇʙᴀꞮʟꜱ 〕✦❖
-▸ Updating Baileys only...
+▸ Updating AMON-BAILEYS only...
 ▸ Installed now: ${before}
 ▸ node_modules is left in place — nothing is wiped.
 ▸ This is much lighter than a full reinstall.
@@ -40,7 +47,7 @@ export default {
 > ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 𝐀ᴍᴏɴ 𝐃ᴇᴠ ・ 𝐀𝐌𝐎𝐍-𝐗𝐌𝐃`
                 );
 
-                const { stdout, stderr } = await execAsync(`npm install --no-audit --no-fund ${BAILEYS_SPEC}`, {
+                const { stdout, stderr } = await execAsync(`npm install --no-audit --no-fund ${baileysSpec(root)}`, {
                     cwd: root,
                     timeout: 10 * 60 * 1000,
                     maxBuffer: 20 * 1024 * 1024,
@@ -53,7 +60,7 @@ export default {
 
                 await sendInteractive(client, m,
 `╭❖✦〔 ᴜᴘᴅᴀᴛᴇʙᴀꞮʟꜱ 〕✦❖
-▸ Baileys updated ✅
+▸ AMON-BAILEYS updated ✅
 ▸ ${before} → ${after}
 ▸ 
 ▸ ${out.split('\n').map(l => '▸ ' + l).join('\n')}
@@ -75,7 +82,7 @@ ${errTail ? '▸ \n▸ notes:\n' + errTail.split('\n').map(l => '▸ ' + l).join
 ▸ 
 ${short.split('\n').map(l => '▸ ' + l).join('\n')}
 ▸ 
-▸ Nothing was deleted — the bot is still running on Baileys ${before}.
+▸ Nothing was deleted — the bot is still running on AMON-BAILEYS ${before}.
 ▸ Safe to try again, or restart from the panel instead.
 ╰✦❖━━━━━━━━━━━━━━━
 > ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 𝐀ᴍᴏɴ 𝐃ᴇᴠ ・ 𝐀𝐌𝐎𝐍-𝐗𝐌𝐃`

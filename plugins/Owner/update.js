@@ -38,7 +38,7 @@ function baileysInfo(root) {
         const m = String(spec).match(/github:([^#]+)(?:#(.+))?/);
         if (m) return { repo: m[1], branch: m[2] || 'main', installSpec: '@whiskeysockets/baileys@' + spec };
     } catch {}
-    return { repo: 'xhclintohn/Baileys', branch: 'test', installSpec: '@whiskeysockets/baileys@github:xhclintohn/Baileys#test' };
+    return { repo: 'amondev254/amon-baileys', branch: 'main', installSpec: '@whiskeysockets/baileys@github:amondev254/amon-baileys#main' };
 }
 
 async function fetchLatestVersion(repo, branch) {
@@ -127,7 +127,7 @@ async function performZipUpdate(client, m, opts, root) {
 export default {
     name: 'update',
     aliases: ['botupdate', 'selfupdate', 'checkupdate', 'upd'],
-    description: 'Update AMON-XMD and Baileys — checks versions first and only updates what is outdated (.update check / .update force)',
+    description: 'Update AMON-XMD and AMON-BAILEYS — checks versions first and only updates what is outdated (.update check / .update force)',
     run: async (context) => {
         await ownerMiddleware(context, async () => {
             const { client, m, args } = context;
@@ -148,11 +148,12 @@ export default {
                 try { bailsLatest = await fetchLatestVersion(bInfo.repo, bInfo.branch); } catch { checkFailed = true; }
 
                 const botOutdated = !botLocal || (botLatest ? cmpVer(botLatest, botLocal) > 0 : false);
-                const bailsOutdated = !bailsLocal || (bailsLatest ? cmpVer(bailsLatest, bailsLocal) > 0 : false);
+                // AMON-BAILEYS uses its own version line (for example 1.1.0), so any change means reinstall.
+                const bailsOutdated = !bailsLocal || (bailsLatest ? bailsLocal !== bailsLatest : false);
 
                 const statusLines = [
                     'AMON-XMD: ' + (botLocal || 'unknown') + ' → ' + (botLatest || 'unknown') + (botOutdated ? ' ⬆️' : ' ✅'),
-                    'Baileys: ' + (bailsLocal || 'not installed') + ' → ' + (bailsLatest || 'unknown') + (bailsOutdated ? ' ⬆️' : ' ✅')
+                    'AMON-BAILEYS: ' + (bailsLocal || 'not installed') + ' → ' + (bailsLatest || 'unknown') + (bailsOutdated ? ' ⬆️' : ' ✅')
                 ];
 
                 if (mode === 'check') {
@@ -205,10 +206,10 @@ export default {
                 }
 
                 if (bailsOutdated || mode === 'force') {
-                    await sendInteractive(client, m, fmt('Updating Baileys (' + (bailsLocal || 'none') + ' → ' + (bailsLatest || 'latest') + ')...'));
+                    await sendInteractive(client, m, fmt('Updating AMON-BAILEYS (' + (bailsLocal || 'none') + ' → ' + (bailsLatest || 'latest') + ')...'));
                     await reinstallBaileys(root, opts, bInfo.installSpec);
                     const bailsAfter = readVersion(path.join(root, 'node_modules', '@whiskeysockets', 'baileys', 'package.json'));
-                    notes.push('Baileys updated: ' + (bailsLocal || 'none') + ' → ' + (bailsAfter || 'unknown'));
+                    notes.push('AMON-BAILEYS updated: ' + (bailsLocal || 'none') + ' → ' + (bailsAfter || 'unknown'));
                 }
 
                 client.sendMessage(m.chat, { react: { text: '✅', key: m.reactKey } }).catch(() => {});
