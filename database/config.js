@@ -162,7 +162,7 @@ const _bannedListeners = [];
 function registerSettingsListener(fn) { _settingsListeners.push(fn); }
 function registerSudoListener(fn) { _sudoListeners.push(fn); }
 function registerBannedListener(fn) { _bannedListeners.push(fn); }
-function _notify(list) { list.forEach(fn => { try { fn(); } catch {} }); }
+function _notify(list, ...args) { list.forEach(fn => { try { fn(...args); } catch {} }); }
 function getBackend() { return _backend; }
 
 const PG_SCHEMA = [
@@ -310,7 +310,7 @@ async function updateSetting(key, value) {
         [key, v]
     );
     cache.settings.data = null;
-    _notify(_settingsListeners);
+    _notify(_settingsListeners, key, value);
 }
 
 async function getGroupSettingsFresh(jid) {

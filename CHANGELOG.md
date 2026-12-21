@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.1.2
+
+- Fix: `mode private` now blocks other people. The bot number no longer counts as owner for every message.
+- Fix: no-prefix commands now work on the bot's own number too (linked device).
+- Fix: prefix and mode changes apply at once, and a slow DB no longer resets to default settings.
+- `setprefix` now shows the multi-prefix status.
+
 ## 1.1.1
 
 - Fix: `setprefix none` now works at once. Commands run without a prefix on the next message.

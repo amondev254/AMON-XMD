@@ -11,13 +11,15 @@ export default async (context) => {
     const settings = await getSettings();
     const raw = (args || []).join('').trim();
     const current = settings.prefix || '';
+    const multiOn = settings.multiprefix === 'true' || settings.multiprefix === true;
+    const base = current || '.';
 
     const header = '╭❖✦〔 ᴘƦᴇꜰɪx 〕✦❖';
     const footer = '╰✦❖━━━━━━━━━━━━━━━\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 𝐀ᴍᴏɴ 𝐃ᴇᴠ ・ 𝐀𝐌𝐎𝐍-𝐗𝐌𝐃';
 
     if (!raw) {
       return await sendInteractive(client, m,
-        `${header}\n▸ Current prefix: *${current || 'No prefix'}*\n▸ \n▸ One prefix: ${current || '.'}setprefix !\n▸ Many prefixes: ${current || '.'}setprefix . / ;\n▸ No prefix: ${current || '.'}setprefix none\n${footer}`
+        `${header}\n▸ Current prefix: *${current || 'No prefix'}*\n▸ Multi-prefix: *${multiOn ? 'ON' : 'OFF'}*\n▸ \n▸ One prefix: ${base}setprefix !\n▸ Many prefixes: ${base}setprefix . / ;\n▸ No prefix: ${base}setprefix none\n▸ All symbols: ${base}multiprefix on\n${footer}`
       );
     }
 

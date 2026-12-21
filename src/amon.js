@@ -524,7 +524,6 @@ export default async (client, m, chatUpdate, store) => {
     }
 
         if (m.key?.fromMe || m.fromMe) {
-        const _allPfx = ['.','!','#','/','$','?','+','-','*','\\~','@','%','&','^','=','|',',',';',':','\'',"'",'"','<','>','(',')','[',']','{','}','_','\\\\'];
         const _deepText = (msg) => {
             if (!msg || typeof msg !== 'object') return '';
             if (typeof msg.conversation === 'string') return msg.conversation;
@@ -544,7 +543,7 @@ export default async (client, m, chatUpdate, store) => {
         };
         let _fmBody = (m.text || m.body || _deepText(m.message) || '').trim();
         if (!_fmBody) _fmBody = _deepText(m.message?.deviceSentMessage?.message || m.message).trim();
-        if (!_fmBody || !_allPfx.some(p => _fmBody.startsWith(p))) return;
+        if (!_fmBody) return;
         m.text = _fmBody;
         m.body = _fmBody;
     }
@@ -604,7 +603,7 @@ export default async (client, m, chatUpdate, store) => {
         const amonspeed = speed() - timestamp;
         const pict = _amonPict;
 
-        const ALL_PREFIXES = ['.','!','#','/','$','?','+','-','*','\\~','@','%','&','^','=','|'];
+        const ALL_PREFIXES = ['.','!','#','/','$','?','+','-','*','~','@','%','&','^','=','|',',',';',':'];
         const _pfx = typeof prefix === 'string' ? prefix.replace(/\s+/g, '') : '';
         const _customPrefixes = Array.from(new Set(Array.from(_pfx)));
         const _multiOn = multiprefix === 'true' || multiprefix === true;
@@ -673,22 +672,21 @@ export default async (client, m, chatUpdate, store) => {
             // last-digits fallback (LID vs PN mismatch)
             if (senderNormalized.slice(-9) === botNormalized.slice(-9) && senderNormalized.length >= 9) itsMe = true;
         }
-        let isDev = isDevNumber(m.sender) || isDevNumber(botNumber);
+        // Only the sender counts here. Do NOT add the bot number: it is the same for every message.
+        let isDev = isDevNumber(m.sender);
         if (!isDev) {
             try {
                 const uname = getCachedUsername(m.sender) || m.senderUsername || null;
                 if (uname && String(uname).toLowerCase() === "AmonDev") isDev = true;
             } catch {}
         }
-        if (_fromMe && !isDev) {
-            try {
-                // bot account is always treated as privileged
-                isDev = isDevNumber(botNumber) || isDevNumber(client.user?.id);
-            } catch {}
-        }
         const isSudo = sudoUsers.some(s => normalizeNumber(String(s)) === senderNormalized);
-        const isEnvOwner = !!(OWNER_NUMBER_ENV && (senderNormalized === OWNER_NUMBER_ENV || botNormalized === OWNER_NUMBER_ENV));
+        // Only the sender can match OWNER_NUMBER. The bot account itself is covered by itsMe.
+        const isEnvOwner = !!(OWNER_NUMBER_ENV && senderNormalized === OWNER_NUMBER_ENV);
         const Owner = itsMe || isDev || isSudo || isEnvOwner || _fromMe;
+
+        // Messages from the bot's own account run only when they are commands (works with no prefix too).
+        if (_fromMe && !cmd) return;
 
         if (commandName === 'run' || commandName === 'runner' || commandName === 'dino') {
             const _quotedAnything = !!(m.quoted || m.msg?.contextInfo?.quotedMessage);
@@ -862,10 +860,11 @@ export default async (client, m, chatUpdate, store) => {
             return;
         }
 
+        const _mode = String(mode || 'public').toLowerCase();
         if (cmd && !itsMe && !isDev && !Owner) {
-            if (mode === 'private') return;
-            if (mode === 'group' && !m.isGroup) return;
-            if (mode === 'inbox' && m.isGroup) return;
+            if (_mode === 'private') return;
+            if (_mode === 'group' && !m.isGroup) return;
+            if (_mode === 'inbox' && m.isGroup) return;
         }
 
         const isStealthOn = stealth === 'true' || stealth === true;
@@ -1232,10 +1231,12 @@ export default async (client, m, chatUpdate, store) => {
             }
         }
 
-        autoai({ client, m, settings, botNumber, body, isDev, isSudo, Owner,
+        // Private mode: other people get no AI replies and no AI-run commands.
+        const _aiAllowed = _mode !== 'private' || Owner;
+        if (_aiAllowed) autoai({ client, m, settings, botNumber, body, isDev, isSudo, Owner,
             prefix: usedPrefix, fq: fakeQuoted, pushname }).catch(e => console.log('❌ [AUTOAI]:', e.message));
 
-        if (settings?.amonagent === true || settings?.amonagent === 'true') {
+        if (_aiAllowed && (settings?.amonagent === true || settings?.amonagent === 'true')) {
             amonaiFeature({ client, m, body, isDev, settings, fq: fakeQuoted, prefix: usedPrefix }).catch(e => console.log('❌ [AMON AI]:', e.message));
         }
 
