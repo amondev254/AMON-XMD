@@ -133,7 +133,7 @@ export default {
         ) +
         fmt(
           'Multi-Prefix',
-          'When ON, bot responds to any prefix symbol (. ! # / $ ? + - * ~) or no prefix at all.',
+          'When ON, bot responds to any prefix symbol (. ! # / $ ? + - * ~).',
           settings.multiprefix === true || settings.multiprefix === 'true' ? '✅ ON' : '❌ OFF',
           `${prefix}multiprefix on/off`,
           `${prefix}multiprefix on`

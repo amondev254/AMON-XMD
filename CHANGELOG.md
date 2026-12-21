@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.1.0
+
+- Powered by **AMON-BAILEYS**, our own Baileys library: `github:amondev254/amon-baileys`.
+- Multi-prefix: `setprefix` now takes one or more symbols. Example: `setprefix . / ;` or `setprefix .,/;'`.
+- No-prefix mode: `setprefix none` makes commands work without a prefix.
+- `setprefix` alone shows the current prefix.
+- Bot picture added to the README.
+- Version bump to 1.1.0.
+
 ## 1.0.0
 
 First release of **AMON-XMD**, a new multi-device WhatsApp bot.

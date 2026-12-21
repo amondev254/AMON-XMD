@@ -24,7 +24,7 @@ export default async (context) => {
                 }
                 await updateSetting('multiprefix', true);
                 await client.sendMessage(m.chat, { react: { text: '✅', key: m.reactKey } });
-                return await client.sendMessage(m.chat, { text: fmt('Multi-prefix: *ON 🔥* — . ! / # all work now. Enjoy, you picky bastard.') });
+                return await client.sendMessage(m.chat, { text: fmt('Multi-prefix: *ON 🔥* — . ! / # all work now.') });
             }
 
             if (value === 'off') {

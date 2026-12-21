@@ -524,7 +524,7 @@ export default async (client, m, chatUpdate, store) => {
     }
 
         if (m.key?.fromMe || m.fromMe) {
-        const _allPfx = ['.','!','#','/','$','?','+','-','*','\~','@','%','&','^','=','|'];
+        const _allPfx = ['.','!','#','/','$','?','+','-','*','\\~','@','%','&','^','=','|',',',';',':','\'',"'",'"','<','>','(',')','[',']','{','}','_','\\\\'];
         const _deepText = (msg) => {
             if (!msg || typeof msg !== 'object') return '';
             if (typeof msg.conversation === 'string') return msg.conversation;
@@ -605,35 +605,30 @@ export default async (client, m, chatUpdate, store) => {
         const amonspeed = speed() - timestamp;
         const pict = _amonPict;
 
-        const ALL_PREFIXES = ['.','!','#','/','$','?','+','-','*','\~','@','%','&','^','=','|'];
-        const _pfx = typeof prefix === 'string' ? prefix.trim() : prefix;
+        const ALL_PREFIXES = ['.','!','#','/','$','?','+','-','*','\\~','@','%','&','^','=','|'];
+        const _pfx = typeof prefix === 'string' ? prefix.replace(/\s+/g, '') : '';
+        const _customPrefixes = Array.from(new Set(Array.from(_pfx)));
+        const _multiOn = multiprefix === 'true' || multiprefix === true;
+        // prefix can hold one symbol or many, for example: .  or  .,/;'
+        const _activePrefixes = _multiOn ? ALL_PREFIXES : _customPrefixes;
         let commandName = null;
         let usedPrefix = _pfx;
 
         if (body) {
-            if (multiprefix === 'true' || multiprefix === true) {
-                const mp = ALL_PREFIXES.find(p => body.startsWith(p));
-                if (mp) {
-                    const _r1 = body.slice(mp.length).trim().split(/\s+/)[0].toLowerCase();
-                    commandName = _r1.replace(/^[^\w+]+/, '') || _r1;
-                    usedPrefix = mp;
-                } else if (!_pfx) {
-                    const _r4 = body.trim().split(/\s+/)[0].toLowerCase();
-                    commandName = _r4.replace(/^[^\w+]+/, '') || _r4;
-                }
-            } else {
-                if (_pfx && body.startsWith(_pfx)) {
-                    const _r2 = body.slice(_pfx.length).trim().split(/\s+/)[0].toLowerCase();
-                    commandName = _r2.replace(/^[^\w+]+/, '') || _r2;
-                    usedPrefix = _pfx;
-                } else if (body.startsWith('/') && _pfx !== '/') {
-                    const _r3 = body.slice(1).trim().split(/\s+/)[0].toLowerCase();
-                    commandName = _r3.replace(/^[^\w+]+/, '') || _r3;
-                    usedPrefix = '/';
-                } else if (!_pfx) {
-                    const _r4 = body.trim().split(/\s+/)[0].toLowerCase();
-                    commandName = _r4.replace(/^[^\w+]+/, '') || _r4;
-                }
+            const mp = _activePrefixes.find(p => body.startsWith(p));
+            if (mp) {
+                const _r1 = body.slice(mp.length).trim().split(/\s+/)[0].toLowerCase();
+                commandName = _r1.replace(/^[^\w+]+/, '') || _r1;
+                usedPrefix = mp;
+            } else if (!_pfx) {
+                // no prefix mode: first word is the command
+                const _r4 = body.trim().split(/\s+/)[0].toLowerCase();
+                commandName = _r4.replace(/^[^\w+]+/, '') || _r4;
+                usedPrefix = '';
+            } else if (!_activePrefixes.includes('/') && body.startsWith('/')) {
+                const _r3 = body.slice(1).trim().split(/\s+/)[0].toLowerCase();
+                commandName = _r3.replace(/^[^\w+]+/, '') || _r3;
+                usedPrefix = '/';
             }
         }
 
