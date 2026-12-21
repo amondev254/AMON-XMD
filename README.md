@@ -1,7 +1,7 @@
 <div align="center">
   <img src="amon-xmd.jpg" width="240" alt="AMON-XMD" />
 
-  <img src="https://readme-typing-svg.demolab.com?font=Orbitron&weight=900&size=42&pause=1200&color=F59E0B&center=true&vCenter=true&width=460&height=90&lines=AMON-XMD;V1.1.2" alt="AMON-XMD" />
+  <img src="https://readme-typing-svg.demolab.com?font=Orbitron&weight=900&size=42&pause=1200&color=F59E0B&center=true&vCenter=true&width=460&height=90&lines=AMON-XMD;V1.1.3" alt="AMON-XMD" />
 
   <sub><b>WHATSAPP BOT</b> &nbsp;•&nbsp; KENYA 🇰🇪 &nbsp;•&nbsp; POWERED BY AMON-BAILEYS</sub>
 
@@ -24,16 +24,44 @@
 ### 🚀 Start in 3 steps
 
 1. **Fork** the repo.
-2. **Get a session ID** at [amon-xmd-session](https://amon-xmd-session-vded.onrender.com), or pair with a code at start.
-   - Put it in env `SESSION=YOUR_ID`, or in `session.json`.
-3. **Run** on any Node.js host (panel, Render, Railway, Koyeb, Heroku, VPS):
+2. **Put the bot on your host** (panel, Render, Railway, Koyeb, Heroku, or VPS).
+3. **Link your number from the terminal** (best way — session ID websites keep crashing):
 
 ```bash
 npm install
 npm start
 ```
 
-<sub>Port: <code>8080</code> (<code>PORT</code> env changes it). Keep your session ID secret.</sub>
+When you see `> Your number:`, type your full number with country code (example `254712345678`). Copy the pairing code. On your phone open WhatsApp → **Linked devices** → **Link a device** → **Link with phone number instead**, then type the code.
+
+You can also use env `SESSION` or `session.json` if you already have a session ID. If your host has no terminal, set env `PAIRING_NUMBER` to your number and read the pairing code in the logs.
+
+<sub>Port: <code>8080</code> (<code>PORT</code> env changes it). Keep your number, session ID and Session folder secret.</sub>
+
+---
+
+### 🧪 Terminal deployment (no session website)
+
+Session ID websites keep crashing. Use this method instead.
+
+1. Fork `amondev254/AMON-XMD` and open your host (panel, Render, Railway, Koyeb or VPS).
+2. Open the terminal or SSH in.
+3. Install and start:
+
+```bash
+npm install
+npm start
+```
+
+4. Wait for the prompt: `> Your number:`
+5. Type your full number with country code, for example `254712345678`, and press Enter.
+6. The terminal shows your pairing code.
+7. On your phone: WhatsApp → **Linked devices** → **Link a device** → **Link with phone number instead** → type the code.
+8. The bot connects. Keep the `Session` folder.
+
+No terminal on your host? Set env `PAIRING_NUMBER=254712345678`, start the bot, and read the pairing code in the logs.
+
+In the bot chat, use `.deploy` to see these steps again, and `.updatelist` to see all updates.
 
 ---
 

@@ -20,27 +20,23 @@ export default {
     run: async (context) => {
         await ownerMiddleware(context, async () => {
             const { client, m, args, prefix } = context;
-            await client.sendMessage(m.chat, { react: { text: '⌛', key: m.reactKey } });
+            await client.sendMessage(m.chat, { react: { text: '⌛', key: m.reactKey } }).catch(() => {});
 
-            const fmt = (title, lines) => {
-                const body = (Array.isArray(lines) ? lines : [lines]).map(l => `▸ ${l}`).join('\n');
-                return `╭❖✦〔 ${title} 〕✦❖\n▸\n${body}\n╰✦❖━━━━━━━━━━━━━━━\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 𝐀ᴍᴏɴ 𝐃ᴇᴠ ・ 𝐀𝐌𝐎𝐍-𝐗𝐌𝐃`;
+            const fmt = (lines) => {
+                const body = lines.map(l => `▸ ${l}`).join('\n');
+                return `╭❖✦〔 ʙᴏᴛ ᴍᴏᴅᴇ 〕✦❖\n▸\n${body}\n╰✦❖━━━━━━━━━━━━━━━\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 𝐀ᴍᴏɴ 𝐃ᴇᴠ ・ 𝐀𝐌𝐎𝐍-𝐗𝐌𝐃`;
             };
 
-            const sendModeButtons = async (currentMode) => {
-                await client.sendMessage(m.chat, {
-                    text: fmt('BOT MODE', [
-                        `Active: ${MODES[currentMode]?.emoji || '🌐'} ${(currentMode || 'public').toUpperCase()}`,
-                        ``,
-                        `PUBLIC  — Everyone can use commands everywhere`,
-                        `PRIVATE — Only you can use commands`,
-                        `GROUP   — Groups only, DMs ignored`,
-                        `INBOX   — DMs only, groups ignored`,
-                        ``,
-                        `Use: *${prefix}mode public/private/group/inbox*`
-                    ])
-                });
-            };
+            const modeList = (current) => [
+                `Active: ${MODES[current]?.emoji || '🌐'} ${(current || 'public').toUpperCase()}`,
+                '',
+                `PUBLIC  — Everyone can use commands everywhere`,
+                `PRIVATE — Only you can use commands`,
+                `GROUP   — Groups only, DMs ignored`,
+                `INBOX   — DMs only, groups ignored`,
+                '',
+                `Use: *${prefix}mode public/private/group/inbox*`
+            ];
 
             try {
                 const settings = await getSettings();
@@ -49,44 +45,37 @@ export default {
 
                 if (MODES[input]) {
                     if (current === input) {
-                        await client.sendMessage(m.chat, {
-                            text: fmt('BOT MODE', [
+                        return await client.sendMessage(m.chat, {
+                            text: fmt([
                                 `${MODES[input].emoji} Already in ${MODES[input].label} mode.`,
-                                `Nothing changed. Still the same.`,
-                                `Pick a different one if you actually want to do something.`
+                                'Nothing changed. Still the same.',
+                                'Pick a different one if you actually want to do something.',
+                                '',
+                                ...modeList(current).slice(2)
                             ])
                         });
-                        return sendModeButtons(current);
                     }
                     await updateSetting('mode', input);
-                    await client.sendMessage(m.chat, { react: { text: '✅', key: m.reactKey } });
-                    await client.sendMessage(m.chat, {
-                        text: fmt('BOT MODE', [
+                    await client.sendMessage(m.chat, { react: { text: '✅', key: m.reactKey } }).catch(() => {});
+                    return await client.sendMessage(m.chat, {
+                        text: fmt([
                             `Switched to ${MODES[input].emoji} ${MODES[input].label}`,
-                            ``,
-                            CRANKY[input]
+                            '',
+                            CRANKY[input],
+                            '',
+                            ...modeList(input).slice(2)
                         ])
                     });
-                    return sendModeButtons(input);
                 }
 
-                const modeInfo = MODES[current] || MODES.public;
-                await client.sendMessage(m.chat, {
-                    text: fmt('BOT MODE', [
-                        `Active: ${modeInfo.emoji} ${modeInfo.label}`,
-                        ``,
-                        `PUBLIC  — Everyone can use commands everywhere`,
-                        `PRIVATE — Only you can use commands`,
-                        `GROUP   — Groups only, DMs ignored`,
-                        `INBOX   — DMs only, groups ignored`
-                    ])
+                return await client.sendMessage(m.chat, {
+                    text: fmt(modeList(current))
                 });
-                return sendModeButtons(current);
 
             } catch {
-                client.sendMessage(m.chat, {
-                    text: fmt('BOT MODE', 'Could not update mode. Try again later.')
-                });
+                return await client.sendMessage(m.chat, {
+                    text: fmt(['Could not update mode. Try again later.'])
+                }).catch(() => {});
             }
         });
     }

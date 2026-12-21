@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.1.3
+
+- New command `.updatelist` (aliases: `updates`, `changelog`, `whatsnew`) shows the list of updates and what changed in each version.
+- `.update` now shows what is new for the new version after a successful update.
+- New command `.deploy` shows how to deploy and how to link your number from the terminal.
+- README now has a terminal deployment section. Session ID websites keep crashing, so pair from the terminal or set `PAIRING_NUMBER`.
+- `mode` now sends one message only, not two.
+
 ## 1.1.2
 
 - Fix: `mode private` now blocks other people. The bot number no longer counts as owner for every message.

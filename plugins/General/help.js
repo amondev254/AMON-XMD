@@ -330,7 +330,11 @@ ${body}\n╰✦❖━━━━━━━━━━━━━━━\n> ©𝐏𝐨�
             stealth: { usage: `${effectivePrefix}stealth <on|off>`, desc: 'When ON, bot executes silently — moderation actions still happen but it sends no messages. DB-persisted.' },
             setwelcome: { usage: `${effectivePrefix}setwelcome image <url>|off`, desc: 'Set custom welcome image URL used when a member joins (requires welcome on).' },
             fancy: { usage: `${effectivePrefix}fancy <number> <text>`, desc: 'Convert text into a fancy unicode style (1 to available styles).' },
-            gstatus: { usage: `${effectivePrefix}gstatus [all|link|jid] [caption]`, desc: 'Post media or text as group status. Reply to image/video/audio/text or provide caption. all = every group.' } };
+            gstatus: { usage: `${effectivePrefix}gstatus [all|link|jid] [caption]`, desc: 'Post media or text as group status. Reply to image/video/audio/text or provide caption. all = every group.' },
+            updatelist: { usage: `${effectivePrefix}updatelist`, desc: 'Show the list of AMON-XMD updates and what changed in each version. Aliases: updates, changelog, whatsnew' },
+            deploy: { usage: `${effectivePrefix}deploy`, desc: 'Show how to deploy AMON-XMD and link your number from the terminal. Aliases: deployment, howtodeploy' },
+            update: { usage: `${effectivePrefix}update [check|force]`, desc: 'Update AMON-XMD and AMON-BAILEYS. Shows what is new after an update. Aliases: upd, botupdate' },
+            mode: { usage: `${effectivePrefix}mode <public|private|group|inbox>`, desc: 'Change the bot mode. Public = everyone, Private = owner only, Group = groups only, Inbox = DMs only.' } };
 
         if (helpData[cmdName]) {
             const info = helpData[cmdName];

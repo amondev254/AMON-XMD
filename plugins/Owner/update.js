@@ -1,6 +1,7 @@
 import ownerMiddleware from '../../utils/botUtil/Ownermiddleware.js';
 import { sendInteractive } from '../../lib/sendInteractive.js';
 import { checkForUpdate } from '../../lib/updateChecker.js';
+import { getChangelogText, notesForVersion } from '../../lib/changelog.js';
 import { herokuAppName, getHerokuApiKey } from '../../config/settings.js';
 import { exec, spawn } from 'child_process';
 import { promisify } from 'util';
@@ -193,6 +194,7 @@ export default {
                 }
 
                 const notes = [];
+                let botUpdated = false;
                 if (botOutdated || mode === 'force') {
                     let isGit = false;
                     try { await execAsync('git rev-parse --is-inside-work-tree', opts); isGit = true; } catch {}
@@ -203,6 +205,20 @@ export default {
                         const r = await performZipUpdate(client, m, opts, root);
                         notes.push('AMON-XMD updated from zip (' + r.depNote + ')');
                     }
+                    botUpdated = true;
+                }
+
+                let changelogPart = '';
+                if (botUpdated) {
+                    try {
+                        const newVer = readVersion(path.join(root, 'package.json'));
+                        const cl = await getChangelogText(root);
+                        const vNotes = notesForVersion(cl, newVer);
+                        if (vNotes) {
+                            notes.push('AMON-XMD version: ' + (newVer || 'unknown'));
+                            changelogPart = '\n▸ \n▸ What\'s new in ' + (newVer || 'this update') + ':\n▸ ' + vNotes.replace(/\n/g, '\n▸ ');
+                        }
+                    } catch {}
                 }
 
                 if (bailsOutdated || mode === 'force') {
@@ -213,7 +229,7 @@ export default {
                 }
 
                 client.sendMessage(m.chat, { react: { text: '✅', key: m.reactKey } }).catch(() => {});
-                await sendInteractive(client, m, fmt(notes.join('\n▸ ') + '\n▸ Restarting...'));
+                await sendInteractive(client, m, fmt(notes.join('\n▸ ') + changelogPart + '\n▸ Restarting...'));
                 doRestart(root);
             } catch (e) {
                 client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
