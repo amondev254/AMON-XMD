@@ -334,6 +334,7 @@ ${body}\n╰✦❖━━━━━━━━━━━━━━━\n> ©𝐏𝐨�
             updatelist: { usage: `${effectivePrefix}updatelist`, desc: 'Show the list of AMON-XMD updates and what changed in each version. Aliases: updates, changelog, whatsnew' },
             deploy: { usage: `${effectivePrefix}deploy`, desc: 'Show how to deploy AMON-XMD and link your number from the terminal. Aliases: deployment, howtodeploy' },
             update: { usage: `${effectivePrefix}update [check|force]`, desc: 'Update AMON-XMD and AMON-BAILEYS. Shows what is new after an update. Aliases: upd, botupdate' },
+            stickerreact: { usage: `${effectivePrefix}stickerreact <on|off>`, desc: 'React with a sticker instead of an emoji everywhere, commands included. Emoji fallback if the sticker fails. Owner only. Aliases: stickreact, reactsticker, sr' },
             mode: { usage: `${effectivePrefix}mode <public|private|group|inbox>`, desc: 'Change the bot mode. Public = everyone, Private = owner only, Group = groups only, Inbox = DMs only.' } };
 
         if (helpData[cmdName]) {

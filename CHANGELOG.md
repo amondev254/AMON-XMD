@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.1.4
+
+- New `.stickerreact on/off` setting (aliases: `stickreact`, `reactsticker`, `sr`). It is OFF by default. When ON, the bot reacts with a sticker instead of an emoji. Emoji is the fallback if the sticker fails. Status reactions stay emoji.
+- `.play` now sends the song thumbnail with the song caption first, then the song.
+- Fix: a replaced or logged-out session no longer reloads the same dead session in a loop. The bot marks it dead and goes to pairing.
+- Fix: the bot no longer crashes on start when `lib/usernameResolver.js` is missing. It logs a warning and uses safe fallbacks.
+- Memory: tighter message store limits, cache pruning at 350MB, and 64MB media download cap.
+
 ## 1.1.3
 
 - New command `.updatelist` (aliases: `updates`, `changelog`, `whatsnew`) shows the list of updates and what changed in each version.

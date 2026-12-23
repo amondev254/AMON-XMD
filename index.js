@@ -106,7 +106,8 @@ import { getBannedUsers, banUser, mapLidToPhone, getPhoneFromLid } from './datab
 import { restoreFromGist, startBackupInterval } from './lib/dbBackup.js';
 import { getCachedSettings, getCachedSettingsSync, invalidateSettings } from './lib/settingsCache.js';
 import { botname, session as envSession } from './config/settings.js';
-import { loadSessionFromSources } from './lib/sessionLoader.js';
+import { loadSessionFromSources, markCurrentSessionDead } from './lib/sessionLoader.js';
+import { installStickerReact } from './lib/stickerReact.js';
 import { DateTime } from 'luxon';
 import { commands, totalCommands, commandsReady } from './handlers/commandHandler.js';
 import groupEvents from './handlers/eventHandler.js';
@@ -120,7 +121,7 @@ process.env.FFMPEG_PATH = ffmpegInstaller.path;
 
 const app = express();
 const port = process.env.PORT || 8080;
-global.MESSAGE_CACHE_LIMIT = 50000;
+global.MESSAGE_CACHE_LIMIT = 5000;
 const store = makeStore();
 
 const sessionName = path.join(__dirname, 'Session');
@@ -466,6 +467,7 @@ let storeWriteInterval = null;
 let memoryCheckInterval = null;
 let processedCallsInterval = null;
 let watchdogInterval = null;
+let deadSessionBannerShown = false;
 if (global._amonLastActivity === undefined) global._amonLastActivity = Date.now();
 
 let reconnectAttempts = 0;
@@ -505,10 +507,28 @@ async function startAmon() {
 
     memoryCheckInterval = setInterval(() => {
       try {
-        const usedMB = Math.round(process.memoryUsage().rss / 1024 / 1024);
-        if (usedMB > 450) { console.log(`⚠️ High memory: ${usedMB}MB`); if (global.gc) global.gc(); }
+        const mem = process.memoryUsage();
+        const usedMB = Math.round(mem.rss / 1024 / 1024);
+        const heapMB = Math.round(mem.heapUsed / 1024 / 1024);
+        if (heapMB > 200 || usedMB > 450) {
+          try { store.prune(); } catch {}
+          try {
+            if (global._amonPresenceMap && global._amonPresenceMap.size > 300) {
+              const keys = [...global._amonPresenceMap.keys()];
+              for (const k of keys.slice(0, keys.length - 300)) global._amonPresenceMap.delete(k);
+            }
+            if (global._amonGroupMetaCache && global._amonGroupMetaCache.size > 150) {
+              const keys = [...global._amonGroupMetaCache.keys()];
+              for (const k of keys.slice(0, keys.length - 150)) global._amonGroupMetaCache.delete(k);
+            }
+            if (global._amonSeenIds && global._amonSeenIds.size > 500) global._amonSeenIds.clear();
+          } catch {}
+          if (global.gc) global.gc();
+          const afterMB = Math.round(process.memoryUsage().rss / 1024 / 1024);
+          console.log(`⚠️ High memory: rss ${usedMB}MB heap ${heapMB}MB, pruned caches, rss now ${afterMB}MB`);
+        }
       } catch (e) {}
-    }, 5 * 60 * 1000);
+    }, 60 * 1000);
 
     watchdogInterval = setInterval(async () => {
       try {
@@ -633,11 +653,12 @@ async function startAmon() {
       }
     });
 
+    try { installStickerReact(client); } catch (e) { console.log('⚠️ [STICKERREACT] install failed, continuing without it:', e?.message || e); }
     global._amonCurrentClient = client;
     global.currentSock = client;
     currentSock = client;
 
-    {
+    try {
       const _ur = await import('./lib/usernameResolver.js');
       client.getUsername = (id) => _ur.getUsername(client, id);
       client.getUsernames = (ids) => _ur.getUsernames(client, ids);
@@ -647,6 +668,18 @@ async function startAmon() {
       globalThis.getUsername = client.getUsername;
       globalThis.getCachedUsername = _ur.getCachedUsername;
       globalThis.cacheUsername = _ur.cacheUsername;
+      globalThis.resolveUsernameToJid = client.resolveUsername;
+      globalThis.resolveUserTarget = client.resolveTarget;
+    } catch (e) {
+      console.log('⚠️ usernameResolver unavailable, continuing without it:', e?.message || e);
+      client.getUsername = async () => null;
+      client.getUsernames = async () => ({});
+      client.resolveUsername = async () => null;
+      client.resolveTarget = async () => null;
+      client.primeUsernames = async () => {};
+      globalThis.getUsername = client.getUsername;
+      globalThis.getCachedUsername = () => null;
+      globalThis.cacheUsername = () => {};
       globalThis.resolveUsernameToJid = client.resolveUsername;
       globalThis.resolveUserTarget = client.resolveTarget;
     }
@@ -1305,6 +1338,7 @@ async function startAmon() {
         global._amonSeenIds = new Map();
         global._amonRealTime = false;
         reconnectAttempts = 0;
+        deadSessionBannerShown = false;
         global._amonLastActivity = Date.now();
         if (!followed) {
           followed = true;
@@ -1380,10 +1414,14 @@ async function startAmon() {
           if (global._amonReconnectTimer) { clearTimeout(global._amonReconnectTimer); global._amonReconnectTimer = null; }
           try { fs.rmSync(sessionName, { recursive: true, force: true }); } catch (e) {}
           invalidateSettingsCache();
-          console.log(chalk.red(sessionReplaced ? '\n╭❖✦〔 ꜱᴇꜱꜱꞮᴏɴ Ʀᴇᴘʟᴀᴄᴇᴅ 〕✦❖' : '\n╭❖✦〔 ꜱᴇꜱꜱꞮᴏɴ ʟᴏɢɢᴇᴅ ᴏᴜᴛ 〕✦❖'));
-          console.log(chalk.red(sessionReplaced ? '▸ Another device took over this session, so I cleared it.' : '▸ That session is no good anymore, so I cleared it.'));
-          console.log(chalk.yellow('▸ Starting the pairing flow again - I will ask for your number.'));
-          console.log(chalk.red('╰✦❖━━━━━━━━━━━━━━━\n'));
+          markCurrentSessionDead();
+          if (!deadSessionBannerShown) {
+            deadSessionBannerShown = true;
+            console.log(chalk.red(sessionReplaced ? '\n╭❖✦〔 ꜱᴇꜱꜱꞮᴏɴ Ʀᴇᴘʟᴀᴄᴇᴅ 〕✦❖' : '\n╭❖✦〔 ꜱᴇꜱꜱꞮᴏɴ ʟᴏɢɢᴇᴅ ᴏᴜᴛ 〕✦❖'));
+            console.log(chalk.red(sessionReplaced ? '▸ Another device took over this session, so I cleared it.' : '▸ That session is no good anymore, so I cleared it.'));
+            console.log(chalk.yellow('▸ Starting the pairing flow again - I will ask for your number.'));
+            console.log(chalk.red('╰✦❖━━━━━━━━━━━━━━━\n'));
+          }
           global._amonShuttingDown = false;
           global._amonCurrentClient = null;
           if (!global._amonReconnectTimer) global._amonReconnectTimer = setTimeout(() => { global._amonReconnectTimer = null; startAmon(); }, 2000);
@@ -1426,9 +1464,14 @@ async function startAmon() {
         else messageType = 'document';
       }
       const stream = await downloadContentFromMessage(message, messageType);
-      let buffer = Buffer.from([]);
-      for await (const chunk of stream) buffer = Buffer.concat([buffer, chunk]);
-      return buffer;
+      const chunks = [];
+      let total = 0;
+      for await (const chunk of stream) {
+        total += chunk.length;
+        if (total > 64 * 1024 * 1024) throw new Error('Media too large to download');
+        chunks.push(chunk);
+      }
+      return Buffer.concat(chunks, total);
     };
 
     client.downloadAndSaveMediaMessage = async (message, filename, attachExtension = true) => {
@@ -1444,8 +1487,14 @@ async function startAmon() {
         else messageType = 'document';
       }
       const stream = await downloadContentFromMessage(quoted, messageType);
-      let buffer = Buffer.from([]);
-      for await (const chunk of stream) buffer = Buffer.concat([buffer, chunk]);
+      const chunks = [];
+      let total = 0;
+      for await (const chunk of stream) {
+        total += chunk.length;
+        if (total > 64 * 1024 * 1024) throw new Error('Media too large to download');
+        chunks.push(chunk);
+      }
+      const buffer = Buffer.concat(chunks, total);
       let type = await FileType.fromBuffer(buffer);
       const trueFileName = attachExtension && type?.ext ? (filename + '.' + type.ext) : filename;
       fs.writeFileSync(trueFileName, buffer);

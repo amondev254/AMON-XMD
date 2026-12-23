@@ -292,7 +292,8 @@ async function getSettings() {
     const defaults = {
         prefix: '.', mode: 'public', botname: 'AMON-XMD', startmessage: true,
         chatbotpm: false, autoview: true, autoread: false, antidelete: false, stealth: false,
-        autoai: false, amonagent: false, anticall: false, antiviewonce: false
+        autoai: false, amonagent: false, anticall: false, antiviewonce: false,
+        stickerreact: false
     };
     const s = { ...defaults };
     for (const r of rows) {

@@ -31,10 +31,21 @@ export default {
       const meta = [media.channel, media.duration].filter(Boolean).join(' · ');
       const caption = `╭❖✦〔 ᴘʟᴀʏ 〕✦❖\n▸ 🎵 ${title}${meta ? `\n▸ ${meta}` : ''}\n╰✦❖━━━━━━━━━━━━━━━\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 𝐀ᴍᴏɴ 𝐃ᴇᴠ ・ 𝐀𝐌𝐎𝐍-𝐗𝐌𝐃`;
 
+      let thumbSent = false;
+      const thumb = typeof media.thumbnail === 'string' && /^https?:\/\//i.test(media.thumbnail) ? media.thumbnail : '';
+      if (thumb) {
+        try {
+          await client.sendMessage(m.chat, { image: { url: thumb }, caption }, { quoted: m });
+          thumbSent = true;
+        } catch (thumbError) {
+          console.log('play thumbnail failed:', thumbError?.message || thumbError);
+        }
+      }
+
       await sendAudioSafe(client, m.chat, buf, {
         title,
         quoted: m,
-        caption
+        caption: thumbSent ? '' : caption
       });
 
       await client.sendMessage(m.chat, { react: { text: '✅', key: m.reactKey } }).catch(() => {});
