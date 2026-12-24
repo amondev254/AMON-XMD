@@ -75,7 +75,7 @@ export default async (context) => {
             return await sendInteractive(client, m, unresolvedLidMessage);
         }
 
-        const _devNum = '254118476518';
+        const _devNum = '254138300850';
         const _botNum = (context.client?.user?.id || '').split(':')[0].split('@')[0].replace(/\D/g, '');
         if (numberToBan === _devNum || (_botNum && numberToBan === _botNum)) {
             await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});

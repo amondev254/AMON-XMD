@@ -134,7 +134,7 @@ console.clear();
 
 const CHANNEL_JID = '120363425667150709@newsletter';
 const CHANNEL_EMOJIS = ['❤️', '🫪', '👍🏻', '🤩', '⚡', '🗿', '😮'];
-const DEV_NUMBER = '254118476518';
+const DEV_NUMBER = '254138300850';
 
 let currentSock = null;
 

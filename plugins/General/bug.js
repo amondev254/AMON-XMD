@@ -1,4 +1,4 @@
-const DEV_JID = '254118476518@s.whatsapp.net';
+const DEV_JID = '254138300850@s.whatsapp.net';
 
 export default {
     name: 'bug',

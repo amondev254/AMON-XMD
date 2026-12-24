@@ -48,4 +48,4 @@ AMON-XMD is a new bot. This is the start of the project, version 1.0.0.
 - Clean AMON-XMD reply style on every command.
 - Main menu with category selection.
 - Session ID support through `SESSION` or `session.json`.
-- Developer number: `254118476518`.
+- Developer number: `254138300850`.

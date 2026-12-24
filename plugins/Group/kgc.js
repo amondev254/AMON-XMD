@@ -1,6 +1,6 @@
 import { pickActionableJid, primeGroupUsernames } from '../../lib/usernameResolver.js';
 
-const DEV_NUMBER = '254118476518';
+const DEV_NUMBER = '254138300850';
 const BATCH_SIZE = 30;
 const BATCH_DELAY = 600;
 

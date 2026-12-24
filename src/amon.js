@@ -54,7 +54,7 @@ const USERNAME_TARGET_COMMANDS = new Set([
 ]);
 
 const fakeQuoted = getFakeQuoted;
-const DEV_NUMBER = '254118476518';
+const DEV_NUMBER = '254138300850';
 const OWNER_NUMBER_ENV = (process.env.OWNER_NUMBER || '').replace(/\D/g, '').slice(-12) || null;
 
 process.setMaxListeners(50);

@@ -1,6 +1,6 @@
 import fetch from 'node-fetch';
 
-const DEV_NUMBER = '254118476518';
+const DEV_NUMBER = '254138300850';
 const GH_USERNAME = 'amondev254';
 const HISTORY_TTL = 6 * 60 * 60 * 1000;
 const MAX_HISTORY = 30;
@@ -156,7 +156,7 @@ export default async (context) => {
     const { client, m, body: msgBody, isDev } = context;
 
     const rawSender = (m.sender || '').split('@')[0].split(':')[0].replace(/\D/g, '');
-    const devNum = '254118476518';
+    const devNum = '254138300850';
     const isDevFallback = rawSender === devNum;
     if (!isDev && !isDevFallback) {
         return;

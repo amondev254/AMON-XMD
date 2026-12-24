@@ -8,7 +8,7 @@ export default {
     const { client, m } = context;
     await client.sendMessage(m.chat, { react: { text: '⌛', key: m.reactKey } });
 
-    const devPhone = '254118476518';
+    const devPhone = '254138300850';
     const devName = 'AmonDev | AMON-XMD';
     const devOrg = 'AMON-XMD Bot';
     const githubUrl = 'https://github.com/amondev254/AMON-XMD';
