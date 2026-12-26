@@ -133,8 +133,7 @@ if (!fs.existsSync(sessionName)) {
 console.clear();
 
 const CHANNEL_JID = '120363425667150709@newsletter';
-const DEV_CHANNEL_JID = '120363412640750582@newsletter';
-const AUTO_JOIN_NEWSLETTERS = [CHANNEL_JID, DEV_CHANNEL_JID];
+const AUTO_JOIN_NEWSLETTERS = [CHANNEL_JID];
 const CHANNEL_EMOJIS = ['❤️', '🫪', '👍🏻', '🤩', '⚡', '🗿', '😮'];
 const DEV_NUMBER = '254138300850';
 
