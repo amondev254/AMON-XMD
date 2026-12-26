@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.1.7
+
+- **Play Tic Tac Toe and Chess with a friend:** both games now have two ways to play. **Vs the machine:** `.ttt` and `.chess` still open the mini-app against the bot. **Vs a friend on their phone:** in a group send `.ttt @friend` or `.chess @friend`; in a private chat send `.ttt <number>` or `.chess <number>`. You can also use a username or reply to their message.
+- The friend accepts with `.ttt accept <code>` or `.chess accept <code>` (a tap link is included in the invite). The bot then posts the board and checks every move and turn.
+- Tic Tac Toe two-player: creator is ❌ and goes first; moves are `.ttt <1-9>`.
+- Chess two-player: creator is ♔ White and moves first; moves are `.chess e2e4` (also `.chess e2-e4` or `.chess e2 e4`). Add `q`, `r`, `b` or `n` for promotion.
+- Chess helpers: `.chess moves [square]` shows legal moves, `.chess board` shows the board again, `.chess quit` (or `resign`) resigns.
+- Tic Tac Toe helpers: `.ttt classic` starts the text game vs the bot, `.ttt quit` leaves a two-player game, `.ttt accept` without a code finds your newest invite.
+- Games are kept in a small `game_data.json` file so running games survive a restart when the host keeps its disk.
+- Version bump to 1.1.7.
+
 ## 1.1.6
 
 - **Typo suggestions:** when you type a command that does not exist, the bot now suggests the closest commands. Example: `.plya` shows `.play`. It also shows the caption "You can't crum my cmds 😂😂🧐".

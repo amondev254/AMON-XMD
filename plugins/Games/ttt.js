@@ -1,3 +1,10 @@
+import { resolveTarget } from '../../lib/usernameResolver.js';
+import {
+  botInviteLink, createGame, findActive, findPending, findPendingByCreator,
+  jidDigits, makePlayer, notifyGame, playerIndex, removeGame, sameUser,
+  sendDirect, touch
+} from '../../lib/gameHub.js';
+
 const games = new Map();
 
 const numberEmojis = ['1️⃣', '2️⃣', '3️⃣', '4️⃣', '5️⃣', '6️⃣', '7️⃣', '8️⃣', '9️⃣'];
@@ -181,58 +188,297 @@ async function sendBoard(sock, m, prefix, botNumber, board, statusLine, ended) {
   await builder.send(m.chat, { quoted: m });
 }
 
+// ───────────────────────── Two-player (online) Tic Tac Toe ─────────────────────────
+
+const MARKS = ['❌', '⭕'];
+
+function ft(title, msg) {
+  const body = String(msg).split('\n').map(line => `▸ ${line}`).join('\n');
+  return `╭❖✦〔 ${title} 〕✦❖\n${body}\n╰✦❖━━━━━━━━━━━━━━━`;
+}
+
+function usageText(prefix) {
+  return ft('ᴛɪᴄ ᴛᴀᴄ ᴛᴏᴇ', [
+    `${prefix}ttt — play vs the bot (mini-app)`,
+    `${prefix}ttt @friend — invite a friend (tag, number or @username)`,
+    `${prefix}ttt accept [code] — accept an invite`,
+    `${prefix}ttt <1-9> — send your move`,
+    `${prefix}ttt quit — leave the game`,
+    `${prefix}ttt classic — play vs the bot in text`
+  ].join('\n'));
+}
+
+function onlineBoardText(game, prefix, extra = '') {
+  const [a, b] = game.players;
+  const boardLines = renderBoard(game.state.board).split('\n').map(l => `▸ ${l}`).join('\n');
+  const turnP = game.players[game.turn];
+  const lines = [
+    '╭❖✦〔 ᴛɪᴄ ᴛᴀᴄ ᴛᴏᴇ • 2 ᴘʟᴀʏᴇʀs 〕✦❖',
+    `▸ ${a.name} ❌  vs  ${b.name} ⭕`,
+    `▸ Code: *${game.id}*`,
+    '▸',
+    boardLines,
+    '▸'
+  ];
+  if (extra) lines.push(`▸ ${extra}`);
+  lines.push(`▸ Turn: ${turnP.name} ${MARKS[game.turn]} — reply ${prefix}ttt <1-9>`);
+  lines.push(`▸ Leave: ${prefix}ttt quit`);
+  lines.push('╰✦❖━━━━━━━━━━━━━━━');
+  return lines.join('\n');
+}
+
+function endedBoardText(game, line) {
+  const boardLines = renderBoard(game.state.board).split('\n').map(l => `▸ ${l}`).join('\n');
+  return [
+    '╭❖✦〔 ᴛɪᴄ ᴛᴀᴄ ᴛᴏᴇ • 2 ᴘʟᴀʏᴇʀs 〕✦❖',
+    `▸ ${game.players[0].name} ❌  vs  ${game.players[1].name} ⭕`,
+    '▸',
+    boardLines,
+    '▸',
+    `▸ ${line}`,
+    '╰✦❖━━━━━━━━━━━━━━━'
+  ].join('\n');
+}
+
+function gameMentions(game) {
+  return game.players.map(p => p.jid);
+}
+
+async function inviteOnline(context) {
+  const { client, m, prefix, botNumber } = context;
+  const participants = context.participants || [];
+
+  const resolved = await resolveTarget(client, context, { participants, order: ['mention', 'quoted', 'text'] }).catch(() => null);
+  if (!resolved || !resolved.jid || !jidDigits(resolved.jid)) {
+    await sendDirect(client, m.chat, usageText(prefix));
+    return;
+  }
+
+  if (sameUser(resolved.jid, m.sender, participants)) {
+    await sendDirect(client, m.chat, ft('ᴛɪᴄ ᴛᴀᴄ ᴛᴏᴇ', `You cannot invite yourself 😂\nUse ${prefix}ttt to play the bot.`));
+    return;
+  }
+
+  const running = findActive('ttt', m.sender, participants);
+  if (running) {
+    await sendDirect(client, m.chat, ft('ᴛɪᴄ ᴛᴀᴄ ᴛᴏᴇ', `You already have a game running (code *${running.id}*).\nFinish it or send ${prefix}ttt quit first.`));
+    return;
+  }
+
+  const creator = makePlayer(m.sender, participants);
+  const opponent = makePlayer(resolved.jid, participants);
+  const game = createGame({
+    type: 'ttt',
+    chat: m.chat,
+    creator,
+    opponent,
+    state: { board: Array(9).fill(null) }
+  });
+
+  const acceptCmd = `${prefix}ttt accept ${game.id}`;
+  const link = botInviteLink(botNumber, acceptCmd);
+  const where = m.isGroup ? 'Both players send moves in this group.' : 'Each player sends moves in their own chat with the bot.';
+  const inviteText = [
+    '╭❖✦〔 ᴛɪᴄ ᴛᴀᴄ ᴛᴏᴇ ɪɴᴠɪᴛᴇ 〕✦❖',
+    `▸ ${creator.name} invites ${opponent.name} to a 2-player game!`,
+    `▸ Code: *${game.id}*`,
+    `▸ ${opponent.name} reply: ${acceptCmd}`,
+    link ? `▸ Or tap to accept: ${link}` : '',
+    `▸ ${creator.name} is ❌ and goes first. ${where}`,
+    '╰✦❖━━━━━━━━━━━━━━━'
+  ].filter(Boolean).join('\n');
+
+  if (m.isGroup) {
+    await sendDirect(client, m.chat, inviteText, [opponent.jid]);
+  } else {
+    const dm = [
+      '╭❖✦〔 ᴛɪᴄ ᴛᴀᴄ ᴛᴏᴇ ɪɴᴠɪᴛᴇ 〕✦❖',
+      `▸ ${creator.name} invites you to a 2-player game!`,
+      `▸ Code: *${game.id}*`,
+      `▸ Reply here: ${acceptCmd}`,
+      link ? `▸ Or tap to accept: ${link}` : '',
+      '▸ You are ⭕ and play second. Each player sends moves in their own chat with the bot.',
+      '╰✦❖━━━━━━━━━━━━━━━'
+    ].filter(Boolean).join('\n');
+    await sendDirect(client, opponent.jid, dm);
+    await sendDirect(client, m.chat, ft('ᴛɪᴄ ᴛᴀᴄ ᴛᴏᴇ', `Invite sent to ${opponent.name} (code *${game.id}*).\nWaiting for them to accept with ${acceptCmd}${link ? `\nIf the DM did not arrive, share this link: ${link}` : ''}`));
+  }
+}
+
+async function acceptOnline(context, codeArg) {
+  const { client, m, prefix } = context;
+  const participants = context.participants || [];
+  const game = findPending('ttt', m.sender, participants, codeArg || null);
+  if (!game) {
+    await sendDirect(client, m.chat, ft('ᴛɪᴄ ᴛᴀᴄ ᴛᴏᴇ', `No pending invite found for you.\nCodes are case-insensitive. Ask your friend to invite again.`));
+    return;
+  }
+  game.status = 'active';
+  game.turn = 0;
+  touch(game);
+  const text = onlineBoardText(game, prefix, `${game.players[1].name} joined! ❌ = ${game.players[0].name}, ⭕ = ${game.players[1].name}.`);
+  await notifyGame(client, game, text, { mentions: gameMentions(game), echoChat: m.chat });
+}
+
+async function declineOnline(context, codeArg) {
+  const { client, m, prefix } = context;
+  const participants = context.participants || [];
+  const game = findPending('ttt', m.sender, participants, codeArg || null);
+  if (!game) {
+    await sendDirect(client, m.chat, ft('ᴛɪᴄ ᴛᴀᴄ ᴛᴏᴇ', 'No pending invite found for you.'));
+    return;
+  }
+  removeGame(game);
+  await notifyGame(client, game, ft('ᴛɪᴄ ᴛᴀᴄ ᴛᴏᴇ', `${game.players[1].name} declined the invite (code ${game.id}).`), { mentions: gameMentions(game), echoChat: m.chat });
+}
+
+// Returns true when the message belonged to an online game.
+async function quitOnline(context) {
+  const { client, m, prefix } = context;
+  const participants = context.participants || [];
+  const game = findActive('ttt', m.sender, participants);
+  if (game) {
+    const idx = playerIndex(game, m.sender, participants);
+    const other = game.players[1 - idx];
+    removeGame(game);
+    const text = endedBoardText(game, `${game.players[idx].name} left the game. ${other.name} wins! 🏆`);
+    await notifyGame(client, game, text, { mentions: gameMentions(game), echoChat: m.chat });
+    return true;
+  }
+  const pending = findPendingByCreator('ttt', m.sender, participants);
+  if (pending) {
+    removeGame(pending);
+    await sendDirect(client, m.chat, ft('ᴛɪᴄ ᴛᴀᴄ ᴛᴏᴇ', `Invite ${pending.id} cancelled.`));
+    return true;
+  }
+  return false;
+}
+
+// Returns true when the sender had an active online game on this bot.
+async function onlineMove(context, pos) {
+  const { client, m, prefix } = context;
+  const participants = context.participants || [];
+  const game = findActive('ttt', m.sender, participants);
+  if (!game) return false;
+
+  const idx = playerIndex(game, m.sender, participants);
+  if (game.turn !== idx) {
+    await sendDirect(client, m.chat, ft('ᴛɪᴄ ᴛᴀᴄ ᴛᴏᴇ', `It is not your turn. Waiting for ${game.players[game.turn].name} ${MARKS[game.turn]}.`));
+    return true;
+  }
+
+  const board = game.state.board;
+  const spot = pos - 1;
+  if (board[spot] !== null) {
+    await sendDirect(client, m.chat, ft('ᴛɪᴄ ᴛᴀᴄ ᴛᴏᴇ', `Spot ${pos} is taken. Pick another.`));
+    return true;
+  }
+
+  board[spot] = idx === 0 ? 'X' : 'O';
+  const winner = checkWinner(board);
+  if (winner) {
+    const winIdx = winner === 'X' ? 0 : 1;
+    removeGame(game);
+    const text = endedBoardText(game, `🎉 ${game.players[winIdx].name} (${MARKS[winIdx]}) wins!`);
+    await notifyGame(client, game, text, { mentions: gameMentions(game), echoChat: m.chat });
+    return true;
+  }
+  if (isFull(board)) {
+    removeGame(game);
+    await notifyGame(client, game, endedBoardText(game, "🤝 It's a draw!"), { mentions: gameMentions(game), echoChat: m.chat });
+    return true;
+  }
+
+  game.turn = 1 - idx;
+  touch(game);
+  const note = `${game.players[idx].name} played spot ${pos}.`;
+  await notifyGame(client, game, onlineBoardText(game, prefix, note), { mentions: gameMentions(game), echoChat: m.chat });
+  return true;
+}
+
+// ───────────────────────────────── Plugin ─────────────────────────────────
+
 export default {
   name: 'ttt',
   aliases: ['tictactoe', 'tttmove'],
-  description: 'Play a live Tic Tac Toe mini-app against the bot; falls back to a text/link game if the mini-app can\'t render',
+  description: 'Tic Tac Toe: play vs the bot mini-app, or vs a friend in chat (tag or send their number)',
   run: async (context) => {
     const { client, m, args, prefix, botNumber } = context;
     const sock = client.sock || client;
     const key = m.sender;
 
     const input = (args[0] || '').toLowerCase();
-
-    // `.ttt` and `.ttt classic` are the only two entry points to the HTML vs.
-    // fallback decision. Everything else (numbers, end/quit) belongs to the
-    // classic flow's own session, handled below exactly as before.
-    if (!input) {
-      try {
-        const { sendHtmlView } = await import('../../lib/WABuilder.js');
-        await sendHtmlView(sock, m.chat, HTML_APP, { quoted: m });
-        return;
-      } catch (error) {
-        console.error(`TicTacToe HTML mini-app failed, falling back to text mode: ${error.message}`);
-        // fall through to the classic session-based game below
-      }
-    }
+    const arg1 = (args[1] || '').toLowerCase();
 
     try {
-      if (input === 'end' || input === 'quit') {
+      // ── Two-player commands ──
+      if (input === 'accept' || input === 'join') {
+        await acceptOnline(context, arg1 || null);
+        return;
+      }
+      if (input === 'decline' || input === 'reject') {
+        await declineOnline(context, arg1 || null);
+        return;
+      }
+      if (input === 'help' || input === 'friend' || input === '2p' || input === 'online') {
+        await sendDirect(client, m.chat, usageText(prefix));
+        return;
+      }
+      if (input === 'end' || input === 'quit' || input === 'resign') {
+        if (await quitOnline(context)) return;
+        // No online game: fall back to the solo text game below.
         if (!games.has(key)) {
-          await client.sendMessage(m.chat, { text: `╭❖✦〔 ᴛꞮᴄ ᴛᴀᴄ ᴛᴏᴇ 〕✦❖\n▸ You have no active game.\n╰✦❖━━━━━━━━━━━━━━━` });
+          await sendDirect(client, m.chat, ft('ᴛɪᴄ ᴛᴀᴄ ᴛᴏᴇ', 'You have no active game.'));
           return;
         }
         games.delete(key);
-        await client.sendMessage(m.chat, { text: `╭❖✦〔 ᴛꞮᴄ ᴛᴀᴄ ᴛᴏᴇ 〕✦❖\n▸ Game ended.\n╰✦❖━━━━━━━━━━━━━━━` });
+        await sendDirect(client, m.chat, ft('ᴛɪᴄ ᴛᴀᴄ ᴛᴏᴇ', 'Game ended.'));
         return;
       }
 
+      // ── Play vs the bot (mini-app). If it fails to render, fall through to text mode. ──
+      let startClassic = input === 'classic';
       if (!input) {
+        try {
+          const { sendHtmlView } = await import('../../lib/WABuilder.js');
+          await sendHtmlView(sock, m.chat, HTML_APP, { quoted: m });
+          return;
+        } catch (error) {
+          console.error(`TicTacToe HTML mini-app failed, falling back to text mode: ${error.message}`);
+          startClassic = true;
+        }
+      }
+
+      if (startClassic) {
         const board = Array(9).fill(null);
         games.set(key, board);
         await sendBoard(sock, m, prefix, botNumber, board, 'Tap a link below or reply with a number to pick your spot.', false);
         return;
       }
 
+      // ── One digit = a move: two-player game first, then solo text game ──
+      if (/^[1-9]$/.test(input)) {
+        if (await onlineMove(context, Number(input))) return;
+      }
+
       const pos = parseInt(input, 10);
-      if (isNaN(pos) || pos < 1 || pos > 9) {
-        await client.sendMessage(m.chat, { text: `╭❖✦〔 ᴛꞮᴄ ᴛᴀᴄ ᴛᴏᴇ 〕✦❖\n▸ Usage: ${prefix}ttt to start\n▸ ${prefix}ttt <1-9> to play\n╰✦❖━━━━━━━━━━━━━━━` });
+      if (!/^[1-9]$/.test(input) || isNaN(pos) || pos < 1 || pos > 9) {
+        if (/^\d{1,6}$/.test(input)) {
+          await sendDirect(client, m.chat, ft('ᴛɪᴄ ᴛᴀᴄ ᴛᴏᴇ', `Usage:\n${prefix}ttt to play the bot\n${prefix}ttt <1-9> to play a move\n${prefix}ttt @friend to invite a friend`));
+          return;
+        }
+        // Tag, number, @username, or a quoted message → invite that person.
+        if (m.mentionedJid?.length || m.quoted?.sender || /^[@+]/.test(input) || /\d{7,}/.test(input) || input.length > 1) {
+          await inviteOnline(context);
+          return;
+        }
+        await sendDirect(client, m.chat, usageText(prefix));
         return;
       }
 
       const board = games.get(key);
       if (!board) {
-        await client.sendMessage(m.chat, { text: `╭❖✦〔 ᴛꞮᴄ ᴛᴀᴄ ᴛᴏᴇ 〕✦❖\n▸ No active game. Start one with ${prefix}ttt\n╰✦❖━━━━━━━━━━━━━━━` });
+        await sendDirect(client, m.chat, ft('ᴛɪᴄ ᴛᴀᴄ ᴛᴏᴇ', `No active game. Start one with ${prefix}ttt (vs bot) or ${prefix}ttt @friend (2 players).`));
         return;
       }
 
@@ -250,7 +496,6 @@ export default {
         await sendBoard(sock, m, prefix, botNumber, board, '🎉 You win!', true);
         return;
       }
-
       if (isFull(board)) {
         games.delete(key);
         await sendBoard(sock, m, prefix, botNumber, board, "🤝 It's a draw!", true);
@@ -279,7 +524,7 @@ export default {
     } catch (error) {
       console.error(`TicTacToe error: ${error.stack}`);
       games.delete(key);
-      await client.sendMessage(m.chat, { text: `╭❖✦〔 ᴇƦƦᴏƦ 〕✦❖\n▸ Something broke the game.\n╰✦❖━━━━━━━━━━━━━━━` }).catch(() => {});
+      await sendDirect(client, m.chat, ft('ᴇƦƦᴏƦ', 'Something broke the game.')).catch(() => {});
     }
   }
 };

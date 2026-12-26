@@ -1,3 +1,14 @@
+import { resolveTarget } from '../../lib/usernameResolver.js';
+import {
+  botInviteLink, createGame, findActive, findPending, findPendingByCreator,
+  jidDigits, makePlayer, notifyGame, playerIndex, removeGame, sameUser,
+  sendDirect, touch
+} from '../../lib/gameHub.js';
+import {
+  applyMove, findMove, inCheck, legalMoves, moveText, newGame, renderBoard,
+  squareIndex, statusOf
+} from '../../lib/chessEngine.js';
+
 const HTML_APP = `<html><head><meta name="viewport" content="width=device-width,initial-scale=1"><style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;background:transparent;font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;overflow:hidden}
 body{padding:12px}
@@ -280,19 +291,325 @@ S=fresh();draw();
 })();</script>
 </body></html>`;
 
+// ───────────────────────── Two-player (online) Chess ─────────────────────────
+
+const SIDE_NAME = { w: 'White ♔', b: 'Black ♚' };
+
+function ft(title, msg) {
+  const body = String(msg).split('\n').map(line => `▸ ${line}`).join('\n');
+  return `╭❖✦〔 ${title} 〕✦❖\n${body}\n╰✦❖━━━━━━━━━━━━━━━`;
+}
+
+function usageText(prefix) {
+  return ft('CHESS', [
+    `${prefix}chess — play vs the bot (mini-app)`,
+    `${prefix}chess @friend — invite a friend (tag, number or @username)`,
+    `${prefix}chess accept [code] — accept an invite`,
+    `${prefix}chess e2e4 — send your move (also e2-e4 or e2 e4)`,
+    `${prefix}chess moves [square] — see legal moves, e.g. ${prefix}chess moves e2`,
+    `${prefix}chess board — show the board again`,
+    `${prefix}chess quit — resign / leave the game`
+  ].join('\n'));
+}
+
+function sideIndex(state) {
+  return state.t === 'w' ? 0 : 1;
+}
+
+function gameMentions(game) {
+  return game.players.map(p => p.jid);
+}
+
+function chessText(game, prefix, extra = '', final = null) {
+  const st = game.state;
+  const p = game.players;
+  const turnIdx = sideIndex(st);
+  const lines = [
+    '╭❖✦〔 ɴᴇᴏɴ ᴄʜᴇss • 2 ᴘʟᴀʏᴇʀs 〕✦❖',
+    `▸ ♔ White: ${p[0].name}`,
+    `▸ ♚ Black: ${p[1].name}`,
+    `▸ Code: *${game.id}*`,
+    '▸',
+    '```',
+    renderBoard(st),
+    '```',
+    '▸'
+  ];
+  if (extra) lines.push(`▸ ${extra}`);
+  if (final) {
+    lines.push(`▸ ${final}`);
+  } else {
+    const check = inCheck(st, st.t) ? ' — CHECK!' : '';
+    lines.push(`▸ Turn: ${p[turnIdx].name} (${SIDE_NAME[st.t]})${check}`);
+    lines.push(`▸ Move: ${prefix}chess e2e4   •   Help: ${prefix}chess moves`);
+  }
+  if (game.history?.length) lines.push(`▸ Moves: ${game.history.slice(-8).join(' ')}`);
+  lines.push(`▸ Leave: ${prefix}chess quit`);
+  lines.push('╰✦❖━━━━━━━━━━━━━━━');
+  return lines.join('\n');
+}
+
+function parseMoveArgs(args) {
+  const raw = (args || []).join(' ').toLowerCase().replace(/[\s-]+/g, '');
+  const m = /^([a-h][1-8])([a-h][1-8])([qrbn])?$/.exec(raw);
+  if (!m) return null;
+  return { from: m[1], to: m[2], promo: m[3] || '' };
+}
+
+async function inviteOnline(context) {
+  const { client, m, prefix, botNumber } = context;
+  const participants = context.participants || [];
+
+  const resolved = await resolveTarget(client, context, { participants, order: ['mention', 'quoted', 'text'] }).catch(() => null);
+  if (!resolved || !resolved.jid || !jidDigits(resolved.jid)) {
+    await sendDirect(client, m.chat, usageText(prefix));
+    return;
+  }
+
+  if (sameUser(resolved.jid, m.sender, participants)) {
+    await sendDirect(client, m.chat, ft('CHESS', `You cannot invite yourself 😂\nUse ${prefix}chess to play the bot.`));
+    return;
+  }
+
+  const running = findActive('chess', m.sender, participants);
+  if (running) {
+    await sendDirect(client, m.chat, ft('CHESS', `You already have a game running (code *${running.id}*).\nFinish it or send ${prefix}chess quit first.`));
+    return;
+  }
+
+  const creator = makePlayer(m.sender, participants);
+  const opponent = makePlayer(resolved.jid, participants);
+  const game = createGame({
+    type: 'chess',
+    chat: m.chat,
+    creator,
+    opponent,
+    state: newGame()
+  });
+
+  const acceptCmd = `${prefix}chess accept ${game.id}`;
+  const link = botInviteLink(botNumber, acceptCmd);
+  const where = m.isGroup ? 'Both players send moves in this group.' : 'Each player sends moves in their own chat with the bot.';
+  const inviteText = [
+    '╭❖✦〔 ɴᴇᴏɴ ᴄʜᴇss ɪɴᴠɪᴛᴇ 〕✦❖',
+    `▸ ${creator.name} invites ${opponent.name} to a chess game!`,
+    `▸ Code: *${game.id}*`,
+    `▸ ${opponent.name} reply: ${acceptCmd}`,
+    link ? `▸ Or tap to accept: ${link}` : '',
+    `▸ ${creator.name} is White ♔ and moves first. ${where}`,
+    '╰✦❖━━━━━━━━━━━━━━━'
+  ].filter(Boolean).join('\n');
+
+  if (m.isGroup) {
+    await sendDirect(client, m.chat, inviteText, [opponent.jid]);
+  } else {
+    const dm = [
+      '╭❖✦〔 ɴᴇᴏɴ ᴄʜᴇss ɪɴᴠɪᴛᴇ 〕✦❖',
+      `▸ ${creator.name} invites you to a chess game!`,
+      `▸ Code: *${game.id}*`,
+      `▸ Reply here: ${acceptCmd}`,
+      link ? `▸ Or tap to accept: ${link}` : '',
+      '▸ You are Black ♚ and play second. Each player sends moves in their own chat with the bot.',
+      '╰✦❖━━━━━━━━━━━━━━━'
+    ].filter(Boolean).join('\n');
+    await sendDirect(client, opponent.jid, dm);
+    await sendDirect(client, m.chat, ft('CHESS', `Invite sent to ${opponent.name} (code *${game.id}*).\nWaiting for them to accept with ${acceptCmd}${link ? `\nIf the DM did not arrive, share this link: ${link}` : ''}`));
+  }
+}
+
+async function acceptOnline(context, codeArg) {
+  const { client, m, prefix } = context;
+  const participants = context.participants || [];
+  const game = findPending('chess', m.sender, participants, codeArg || null);
+  if (!game) {
+    await sendDirect(client, m.chat, ft('CHESS', 'No pending chess invite found for you.\nCodes are case-insensitive. Ask your friend to invite again.'));
+    return;
+  }
+  game.status = 'active';
+  touch(game);
+  const note = `${game.players[1].name} joined! White = ${game.players[0].name}, Black = ${game.players[1].name}. White moves first.`;
+  await notifyGame(client, game, chessText(game, prefix, note), { mentions: gameMentions(game), echoChat: m.chat });
+}
+
+async function declineOnline(context, codeArg) {
+  const { client, m } = context;
+  const participants = context.participants || [];
+  const game = findPending('chess', m.sender, participants, codeArg || null);
+  if (!game) {
+    await sendDirect(client, m.chat, ft('CHESS', 'No pending chess invite found for you.'));
+    return;
+  }
+  removeGame(game);
+  await notifyGame(client, game, ft('CHESS', `${game.players[1].name} declined the invite (code ${game.id}).`), { mentions: gameMentions(game), echoChat: m.chat });
+}
+
+async function quitOnline(context) {
+  const { client, m, prefix } = context;
+  const participants = context.participants || [];
+  const game = findActive('chess', m.sender, participants);
+  if (game) {
+    const idx = playerIndex(game, m.sender, participants);
+    const other = game.players[1 - idx];
+    removeGame(game);
+    const text = chessText(game, prefix, '', `${game.players[idx].name} resigned. 🏆 ${other.name} wins!`);
+    await notifyGame(client, game, text, { mentions: gameMentions(game), echoChat: m.chat });
+    return;
+  }
+  const pending = findPendingByCreator('chess', m.sender, participants);
+  if (pending) {
+    removeGame(pending);
+    await sendDirect(client, m.chat, ft('CHESS', `Invite ${pending.id} cancelled.`));
+    return;
+  }
+  await sendDirect(client, m.chat, ft('CHESS', `You have no active chess game.\nStart one with ${prefix}chess @friend or play the bot with ${prefix}chess.`));
+}
+
+async function onlineMove(context, from, to, promo) {
+  const { client, m, prefix } = context;
+  const participants = context.participants || [];
+  const game = findActive('chess', m.sender, participants);
+  if (!game) {
+    await sendDirect(client, m.chat, ft('CHESS', `No active chess game.\nPlay the bot: ${prefix}chess\nInvite a friend: ${prefix}chess @friend`));
+    return;
+  }
+
+  const idx = playerIndex(game, m.sender, participants);
+  const need = sideIndex(game.state);
+  if (idx !== need) {
+    await sendDirect(client, m.chat, ft('CHESS', `It is not your turn. Waiting for ${game.players[need].name} (${SIDE_NAME[game.state.t]}).`));
+    return;
+  }
+
+  const mv = findMove(game.state, from, to, promo);
+  if (!mv) {
+    await sendDirect(client, m.chat, ft('CHESS', `Illegal move: ${from} to ${to}.\nSee legal moves with ${prefix}chess moves ${from}${promo ? `\nFor promotion add q, r, b or n at the end, e.g. ${prefix}chess e7e8q` : ''}`));
+    return;
+  }
+
+  game.state = applyMove(game.state, mv);
+  game.history = game.history || [];
+  game.history.push(moveText(mv));
+  const status = statusOf(game.state);
+
+  if (status.over) {
+    removeGame(game);
+    let final;
+    if (status.reason === 'checkmate') {
+      const wi = status.winner === 'w' ? 0 : 1;
+      final = `🏆 ${game.players[wi].name} wins by checkmate!`;
+    } else if (status.reason === 'stalemate') {
+      final = '🤝 Stalemate — draw.';
+    } else {
+      final = '🤝 Draw by the fifty-move rule.';
+    }
+    await notifyGame(client, game, chessText(game, prefix, '', final), { mentions: gameMentions(game), echoChat: m.chat });
+    return;
+  }
+
+  touch(game);
+  const note = `${game.players[idx].name} played ${moveText(mv)}.`;
+  await notifyGame(client, game, chessText(game, prefix, note), { mentions: gameMentions(game), echoChat: m.chat });
+}
+
+async function showMoves(context, squareArg) {
+  const { client, m, prefix } = context;
+  const participants = context.participants || [];
+  const game = findActive('chess', m.sender, participants);
+  if (!game) {
+    await sendDirect(client, m.chat, ft('CHESS', 'No active chess game.'));
+    return;
+  }
+  let list = legalMoves(game.state);
+  let label = 'Legal moves';
+  if (squareArg) {
+    const sq = squareIndex(squareArg);
+    if (sq < 0) {
+      await sendDirect(client, m.chat, ft('CHESS', `Usage: ${prefix}chess moves [square]\nExample: ${prefix}chess moves e2`));
+      return;
+    }
+    list = list.filter(mv => mv.f === sq);
+    label = `Legal moves from ${squareArg}`;
+  }
+  const body = list.length
+    ? `${label} (${list.length}):\n${list.map(moveText).join(' ')}\nSend one like: ${prefix}chess ${moveText(list[0])}`
+    : `${label}: none. That piece cannot move right now.`;
+  await sendDirect(client, m.chat, ft('ᴄʜᴇss ᴍᴏᴠᴇs', body));
+}
+
+async function showBoard(context) {
+  const { client, m, prefix } = context;
+  const participants = context.participants || [];
+  const game = findActive('chess', m.sender, participants);
+  if (!game) {
+    await sendDirect(client, m.chat, ft('CHESS', 'No active chess game.'));
+    return;
+  }
+  const note = `Board shown for ${game.players[playerIndex(game, m.sender, participants)].name}.`;
+  await notifyGame(client, game, chessText(game, prefix, note), { mentions: gameMentions(game), echoChat: m.chat });
+}
+
+// ───────────────────────────────── Plugin ─────────────────────────────────
+
 export default {
   name: 'chess',
   aliases: ['chessgame', 'neonchess'],
-  description: 'Play a live neon chess mini-app against the bot',
+  description: 'Chess: play vs the bot mini-app, or vs a friend in chat (tag or send their number)',
   run: async (context) => {
-    const { client, m } = context;
+    const { client, m, args, prefix } = context;
     const sock = client.sock || client;
+    const first = (args[0] || '').toLowerCase();
+    const second = (args[1] || '').toLowerCase();
 
     try {
-      const { sendHtmlView } = await import('../../lib/WABuilder.js');
-      await sendHtmlView(sock, m.chat, HTML_APP, { quoted: m });
+      if (first === 'accept' || first === 'join') {
+        await acceptOnline(context, second || null);
+        return;
+      }
+      if (first === 'decline' || first === 'reject') {
+        await declineOnline(context, second || null);
+        return;
+      }
+      if (first === 'quit' || first === 'resign' || first === 'end' || first === 'leave') {
+        await quitOnline(context);
+        return;
+      }
+      if (first === 'help' || first === 'friend' || first === '2p' || first === 'online') {
+        await sendDirect(client, m.chat, usageText(prefix));
+        return;
+      }
+      if (first === 'moves') {
+        await showMoves(context, second || '');
+        return;
+      }
+      if (first === 'board') {
+        await showBoard(context);
+        return;
+      }
+
+      // No text: play vs the machine in the mini-app.
+      if (!first) {
+        try {
+          const { sendHtmlView } = await import('../../lib/WABuilder.js');
+          await sendHtmlView(sock, m.chat, HTML_APP, { quoted: m });
+        } catch (error) {
+          console.error(`Chess HTML mini-app failed: ${error.message}`);
+          await sendDirect(client, m.chat, ft('CHESS', `Mini-app couldn't render on this client.\nPlay vs the bot here is not available.\nInvite a friend in chat with ${prefix}chess @friend.`));
+        }
+        return;
+      }
+
+      // A move like e2e4, e2-e4, e2 e4 or e7e8q.
+      const parsed = parseMoveArgs(args);
+      if (parsed) {
+        await onlineMove(context, parsed.from, parsed.to, parsed.promo);
+        return;
+      }
+
+      // Anything else (tag, number, @username) = invite that friend.
+      await inviteOnline(context);
     } catch (error) {
-      await client.sendMessage(m.chat, { text: `\u256d\u2500\u274f \u300c CHESS \u300d\n\u2502 Mini-app couldn't render on this client.\n\u2570\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500` }).catch(() => {});
+      console.error(`Chess error: ${error.stack}`);
+      await sendDirect(client, m.chat, ft('CHESS', 'Something broke the game.')).catch(() => {});
     }
   }
 };
