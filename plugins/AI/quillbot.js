@@ -1,11 +1,12 @@
 import { sendInteractive } from '../../lib/sendInteractive.js';
+import { nyxChat } from '../../lib/nyxApi.js';
 
-const box = (title, body) => `╭❖✦〔 ${title} 〕✦❖\n▸ ${body}\n╰✦❖━━━━━━━━━━━━━━━\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 𝐀ᴍᴏɴ 𝐃ᴇᴠ ・ 𝐀𝐌𝐎𝐍-𝐗𝐌𝐃`;
+const box = (title, body) => `╭❖✦〔 ${title} 〕✦❖\n▸ ${body}\n╰✦❖━━━━━━━━━━━━━━━\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 𝐀ᴍᴏɴ 𝐃ᴇ𝐯 ・ 𝐀𝐌𝐎𝐍-𝐗𝐌𝐃`;
 
 export default {
   name: 'quillbot',
   aliases: ['paraphrase', 'rewrite'],
-  description: 'Paraphrase / rewrite text with QuillBot',
+  description: 'Paraphrase / rewrite text with AI (Nyx AI)',
   run: async (context) => {
     const { client, m, text } = context;
     await client.sendMessage(m.chat, { react: { text: '⌛', key: m.reactKey } }).catch(() => {});
@@ -16,15 +17,9 @@ export default {
     }
 
     try {
-      const res = await fetch(`https://api-faa.my.id/faa/quillbot?text=${encodeURIComponent(text)}`, {
-        headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36' },
-        signal: AbortSignal.timeout(90000)
-      });
-      const data = await res.json();
-      if (!data?.status || !data?.result) throw new Error(data?.error || data?.message || 'No response from QuillBot');
-
+      const reply = await nyxChat(`Paraphrase the text below. Keep the same meaning, make it clear and natural. Reply with the rewritten text only.\n\n${text}`);
       await client.sendMessage(m.chat, { react: { text: '✅', key: m.reactKey } }).catch(() => {});
-      return sendInteractive(client, m, box('QUILLBOT', data.result));
+      return sendInteractive(client, m, box('QUILLBOT', reply));
     } catch (e) {
       console.error('quillbot error:', e);
       await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
