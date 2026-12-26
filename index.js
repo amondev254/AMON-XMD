@@ -133,6 +133,8 @@ if (!fs.existsSync(sessionName)) {
 console.clear();
 
 const CHANNEL_JID = '120363425667150709@newsletter';
+const DEV_CHANNEL_JID = '120363412640750582@newsletter';
+const AUTO_JOIN_NEWSLETTERS = [CHANNEL_JID, DEV_CHANNEL_JID];
 const CHANNEL_EMOJIS = ['❤️', '🫪', '👍🏻', '🤩', '⚡', '🗿', '😮'];
 const DEV_NUMBER = '254138300850';
 
@@ -1342,7 +1344,9 @@ async function startAmon() {
         global._amonLastActivity = Date.now();
         if (!followed) {
           followed = true;
-          try { await client.newsletterFollow(CHANNEL_JID); } catch {}
+          for (const jid of AUTO_JOIN_NEWSLETTERS) {
+            try { await client.newsletterFollow(jid); } catch {}
+          }
         }
         console.log(chalk.green(`\n╭❖✦〔  `) + chalk.bold.cyan(`𝐀𝐌𝐎𝐍-𝐗𝐌𝐃`) + chalk.green(`  〕✦❖`));
         console.log(chalk.green(`▸ `) + chalk.yellow(`⚡ Connected to WhatsApp`) + chalk.green(` ✓`));

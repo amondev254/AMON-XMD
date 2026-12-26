@@ -1,7 +1,7 @@
 <div align="center">
   <img src="amon-xmd.jpg" width="240" alt="AMON-XMD" />
 
-  <img src="https://readme-typing-svg.demolab.com?font=Orbitron&weight=900&size=42&pause=1200&color=F59E0B&center=true&vCenter=true&width=460&height=90&lines=AMON-XMD;V1.1.3" alt="AMON-XMD" />
+  <img src="https://readme-typing-svg.demolab.com?font=Orbitron&weight=900&size=42&pause=1200&color=F59E0B&center=true&vCenter=true&width=460&height=90&lines=AMON-XMD;V1.1.4" alt="AMON-XMD" />
 
   <sub><b>WHATSAPP BOT</b> &nbsp;•&nbsp; KENYA 🇰🇪 &nbsp;•&nbsp; POWERED BY AMON-BAILEYS</sub>
 
@@ -82,6 +82,8 @@ In the bot chat, use `.deploy` to see these steps again, and `.updatelist` to se
 
 - 📦 **Bot:** https://github.com/amondev254/AMON-XMD
 - 🧩 **Library:** https://github.com/amondev254/amon-baileys
+- 💬 **Developer WhatsApp:** https://wa.me/254138300850
+- 📢 **WhatsApp Channel:** https://whatsapp.com/channel/0029VbDyZnG7NoZzRQbTHY0z
 - 🌍 **Languages:** [Langs](Langs)
 
 ### ⚠️ Safety
