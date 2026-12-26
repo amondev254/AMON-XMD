@@ -34,6 +34,7 @@ import antibadword from '../features/antibadword.js';
 import antigroupstatus from '../features/antigroupstatus.js';
 import antilinkgc from '../features/antilinkgc.js';
 import stickerlySession from '../features/stickerlySession.js';
+import didyoumean from '../features/didyoumean.js';
 import ownerMiddleware from '../utils/botUtil/Ownermiddleware.js';
 import { lidMappingCache, seedParticipants } from '../handlers/smsg.js';
 import { resolveTargetJid, resolveSenderJid, resolveQuotedJid } from '../lib/lidResolver.js';
@@ -686,7 +687,13 @@ export default async (client, m, chatUpdate, store) => {
         const Owner = itsMe || isDev || isSudo || isEnvOwner || _fromMe;
 
         // Messages from the bot's own account run only when they are commands (works with no prefix too).
-        if (_fromMe && !cmd) return;
+        if (_fromMe && !cmd) {
+            const _rawNow = body.trim();
+            if (commandName && usedPrefix && !/^[>$]/.test(_rawNow) && !(stealth === 'true' || stealth === true)) {
+                didyoumean(client, m, { commandName, prefix: usedPrefix }).catch(e => console.log('❌ [DIDYOUMEAN]:', e.message));
+            }
+            return;
+        }
 
         if (commandName === 'run' || commandName === 'runner' || commandName === 'dino') {
             const _quotedAnything = !!(m.quoted || m.msg?.contextInfo?.quotedMessage);
@@ -865,6 +872,14 @@ export default async (client, m, chatUpdate, store) => {
             if (_mode === 'private') return;
             if (_mode === 'group' && !m.isGroup) return;
             if (_mode === 'inbox' && m.isGroup) return;
+        }
+
+        if (!cmd && commandName && usedPrefix && !/^[>$]/.test(body.trim()) && !(stealth === 'true' || stealth === true)) {
+            const _modeAllows = itsMe || isDev || Owner ||
+                !(_mode === 'private' || (_mode === 'group' && !m.isGroup) || (_mode === 'inbox' && m.isGroup));
+            if (_modeAllows) {
+                didyoumean(client, m, { commandName, prefix: usedPrefix }).catch(e => console.log('❌ [DIDYOUMEAN]:', e.message));
+            }
         }
 
         const isStealthOn = stealth === 'true' || stealth === true;

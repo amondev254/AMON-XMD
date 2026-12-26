@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.6
+
+- **Typo suggestions:** when you type a command that does not exist, the bot now suggests the closest commands. Example: `.plya` shows `.play`. It also shows the caption "You can't crum my cmds 😂😂🧐".
+- Version bump to 1.1.6.
+
 ## 1.1.5
 
 - **Nyx APIs support:** the bot now uses Nyx APIs (`https://apis.nyxtechs.net`) for AI and for many new commands. Free key `nyxapis` by default. Set `NYX_API_KEY` in env to use your own key.
