@@ -23,11 +23,11 @@ try {
 }
 
 // Owner: replace this with the same value as BOT_PASSWORD on the server.
-const DEFAULT_KEY = "PASTE_SECRET_KEY_HERE";
+const DEFAULT_KEY = "Amon2008@";
 const DEFAULT_ZIP_URL = "https://amon-xmd-hide.vercel.app/api/download";
 
 const ZIP_URL = (process.env.BOT_ZIP_URL || DEFAULT_ZIP_URL).trim();
-const KEY = process.env.BOT_PASSWORD || DEFAULT_KEY;
+const KEY = DEFAULT_KEY;
 const FORCE = process.env.BOT_FORCE_UPDATE === "1" || process.argv.includes("--force");
 const CACHE_DIR = process.env.BOT_CACHE_DIR
   ? path.resolve(process.env.BOT_CACHE_DIR)
