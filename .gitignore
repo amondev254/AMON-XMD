@@ -1,0 +1,15 @@
+# Never commit secrets to the public AMON-XMD repo
+.env
+.env.*
+!.env.example
+session.json
+creds.json
+config.env
+Session/
+session/
+sessions/
+
+# Local runtime
+node_modules/
+.amon-cache/
+*.log

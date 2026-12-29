@@ -1,0 +1,17 @@
+{
+  "name": "amon-xmd",
+  "version": "1.0.0",
+  "private": true,
+  "description": "AMON-XMD WhatsApp bot",
+  "main": "index.js",
+  "type": "module",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "dependencies": {
+    "adm-zip": "^0.5.16"
+  }
+}
