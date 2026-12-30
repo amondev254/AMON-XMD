@@ -5,8 +5,7 @@
   "main": "index.js",
   "type": "module",
   "scripts": {
-    "start": "node index.js",
-    "prestart": "node patch-baileys.js"
+    "start": "node index.js"
   },
   "engines": {
     "node": ">=22.0.0"

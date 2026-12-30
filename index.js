@@ -50,7 +50,7 @@ const PATCH_MARKER = path.join(CACHE_DIR, ".patched");
 const NPM = process.platform === "win32" ? "npm.cmd" : "npm";
 
 // Files and folders copied from this repo into the unpacked bot.
-const LOCAL_FILES = ["config.js", "session.json", "creds.json", ".env", "session.json"];
+const LOCAL_FILES = ["config.js", "session.json", "creds.json", ".env", "config.env"];
 const LOCAL_DIRS = ["Session", "session", "sessions"];
 
 const log = (msg) => console.log(`[amon] ${msg}`);
@@ -204,10 +204,40 @@ async function start() {
 
   applyLocalFiles(botDir);
 
+  // If the repo root already has the bot packages installed (real package.json),
+  // reuse them through a link. This stops the loader from running a second
+  // npm install inside the cache folder.
+  let usingRootModules = false;
+  const rootModules = path.join(LOCAL_DIR, "node_modules");
+  const botModules = path.join(botDir, "node_modules");
+  if (fs.existsSync(path.join(rootModules, "@whiskeysockets", "baileys"))) {
+    try {
+      let stat = null;
+      try {
+        stat = fs.lstatSync(botModules);
+      } catch {
+        // link or folder is not there yet
+      }
+      if (stat && !(stat.isSymbolicLink() && fs.readlinkSync(botModules) === rootModules)) {
+        fs.rmSync(botModules, { recursive: true, force: true });
+        stat = null;
+      }
+      if (!stat) fs.symlinkSync(rootModules, botModules, "dir");
+      usingRootModules = true;
+    } catch {
+      usingRootModules = false;
+    }
+  }
+
   if (FORCE || !upToDate || !fs.existsSync(INSTALL_MARKER)) {
-    log("Setting up bot (first start only, this can take a few minutes)...");
-    runStep("Preparing bot packages...", NPM, ["install", "--omit=dev", "--no-audit", "--no-fund"], botDir);
-    fs.writeFileSync(INSTALL_MARKER, "ok");
+    if (usingRootModules) {
+      log("Using bot packages from this repo.");
+      fs.writeFileSync(INSTALL_MARKER, "ok");
+    } else {
+      log("Setting up bot (first start only, this can take a few minutes)...");
+      runStep("Preparing bot packages...", NPM, ["install", "--omit=dev", "--no-audit", "--no-fund"], botDir);
+      fs.writeFileSync(INSTALL_MARKER, "ok");
+    }
   }
 
   const patcher = path.join(botDir, "patch-baileys.js");
