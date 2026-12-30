@@ -50,7 +50,7 @@ const PATCH_MARKER = path.join(CACHE_DIR, ".patched");
 const NPM = process.platform === "win32" ? "npm.cmd" : "npm";
 
 // Files and folders copied from this repo into the unpacked bot.
-const LOCAL_FILES = ["config.js", "session.json", "creds.json", ".env", "config.env"];
+const LOCAL_FILES = ["config.js", "session.json", "creds.json", ".env", "session.json"];
 const LOCAL_DIRS = ["Session", "session", "sessions"];
 
 const log = (msg) => console.log(`[amon] ${msg}`);
