@@ -21,27 +21,31 @@
 
 ---
 
-### 🔑 SESSION GENERATOR
+### 🔑 SESSION PAIRING
 
 <p align="center">
   <a href="https://amon-xmd-session-bbhd.onrender.com">
-    <img src="https://img.shields.io/badge/OPEN_SESSION_GENERATOR-F59E0B?style=for-the-badge&logo=keybase&logoColor=white" alt="Open AMON-XMD Session Generator">
+    <img src="https://img.shields.io/badge/PAIR_CODE_1-0D3B66?style=for-the-badge&logo=connection&logoColor=white" alt="Pair 1">
   </a>
 </p>
-
-> **Fork verification is required before you use the session generator.**
-> Fork AMON-XMD first. Then open the session generator and verify the GitHub
-> username that owns your fork. Verification unlocks the Pair Code and QR Code
-> pages.
-
+<p align="center">
+  <a href="https://amon-xmd-session.bonto.page">
+    <img src="https://img.shields.io/badge/PAIR_CODE_2-1A5F7A?style=for-the-badge&logo=connection&logoColor=white" alt="Pair 2">
+  </a>
+</p>
 <p align="center">
   <a href="https://amon-xmd-session-bbhd.onrender.com/pair">
-    <img src="https://img.shields.io/badge/PAIR_CODE-0D3B66?style=for-the-badge&logo=connection&logoColor=white" alt="Pair Code">
+    <img src="https://img.shields.io/badge/PAIR_CODE-0D3B66?style=for-the-badge&logo=keybase&logoColor=white" alt="Pair Code">
   </a>
   <a href="https://amon-xmd-session-bbhd.onrender.com/qr">
     <img src="https://img.shields.io/badge/QR_CODE-1A5F7A?style=for-the-badge&logo=qrcode&logoColor=white" alt="QR Code">
   </a>
 </p>
+
+> **Fork verification is required before you use the session generator.**
+> Fork AMON-XMD first. Then open Pair 1 or Pair 2 and enter the GitHub
+> username that owns your fork. Verification unlocks the Pair Code and QR Code
+> pages. Both sites use the same repo and the same check.
 
 ---
 
