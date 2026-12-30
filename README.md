@@ -25,27 +25,18 @@
 
 <p align="center">
   <a href="https://amon-xmd-session-bbhd.onrender.com">
-    <img src="https://img.shields.io/badge/PAIR_CODE_1-0D3B66?style=for-the-badge&logo=connection&logoColor=white" alt="Pair 1">
+    <img src="https://img.shields.io/badge/PAIR_CODE-0D3B66?style=for-the-badge&logo=connection&logoColor=white" alt="Pair">
   </a>
 </p>
 <p align="center">
-  <a href="https://amon-xmd-session.bonto.page">
-    <img src="https://img.shields.io/badge/PAIR_CODE_2-1A5F7A?style=for-the-badge&logo=connection&logoColor=white" alt="Pair 2">
-  </a>
-</p>
-<p align="center">
-  <a href="https://amon-xmd-session-bbhd.onrender.com/pair">
-    <img src="https://img.shields.io/badge/PAIR_CODE-0D3B66?style=for-the-badge&logo=keybase&logoColor=white" alt="Pair Code">
-  </a>
   <a href="https://amon-xmd-session-bbhd.onrender.com/qr">
     <img src="https://img.shields.io/badge/QR_CODE-1A5F7A?style=for-the-badge&logo=qrcode&logoColor=white" alt="QR Code">
   </a>
 </p>
 
 > **Fork verification is required before you use the session generator.**
-> Fork AMON-XMD first. Then open Pair 1 or Pair 2 and enter the GitHub
+> Fork AMON-XMD first. Then open Pair enter the GitHub
 > username that owns your fork. Verification unlocks the Pair Code and QR Code
-> pages. Both sites use the same repo and the same check.
 
 ---
 
@@ -64,7 +55,7 @@
 > 1. **Fork this repo** and put your fork on the panel.
 > 2. **Start the bot once.** It installs the bot packages (first start only).
 > 3. **Link your number.** When you see `> Your number:`, type your full
->    number with country code (example `254712345678`) and press Enter. Type
+>    number with country code (example `2547XXXXXXXX`) and press Enter. Type
 >    the code in WhatsApp → **Linked devices** → **Link a device** →
 >    **Link with phone number instead**.
 > 4. **No terminal on your panel?** Set the env `PAIRING_NUMBER` to your number
