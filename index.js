@@ -70,7 +70,7 @@ async function downloadZip() {
   if (!ZIP_URL) throw new Error("Server address is missing.");
   if (!KEY || KEY.startsWith("PASTE_")) throw new Error("Setup is not finished.");
 
-  log("Checking for updates...");
+  log("Connecting to server...");
   let res;
   try {
     res = await fetch(ZIP_URL, {
@@ -172,9 +172,9 @@ async function start() {
   const upToDate = Boolean(botDir) && oldHash === hash && !FORCE;
 
   if (upToDate) {
-    log("Bot files are up to date.");
+    log("Connected. Bot files are up to date.");
   } else {
-    log("Unpacking bot files...");
+    log("Syncing bot files...");
     fs.rmSync(CACHE_DIR, { recursive: true, force: true });
     fs.mkdirSync(CACHE_DIR, { recursive: true });
     new AdmZip(zip).extractAllTo(CACHE_DIR, true);
@@ -186,14 +186,14 @@ async function start() {
   applyLocalFiles(botDir);
 
   if (FORCE || !upToDate || !fs.existsSync(INSTALL_MARKER)) {
-    log("Installing bot packages (first start only, this can take a few minutes)...");
-    runStep("Running npm install...", NPM, ["install", "--omit=dev", "--no-audit", "--no-fund"], botDir);
+    log("Setting up bot (first start only, this can take a few minutes)...");
+    runStep("Preparing bot packages...", NPM, ["install", "--omit=dev", "--no-audit", "--no-fund"], botDir);
     fs.writeFileSync(INSTALL_MARKER, "ok");
   }
 
   const patcher = path.join(botDir, "patch-baileys.js");
   if (fs.existsSync(patcher) && (FORCE || !upToDate || !fs.existsSync(PATCH_MARKER))) {
-    runStep("Patching baileys...", process.execPath, ["patch-baileys.js"], botDir);
+    runStep("Preparing WhatsApp connection...", process.execPath, ["patch-baileys.js"], botDir);
     fs.writeFileSync(PATCH_MARKER, "ok");
   }
 
