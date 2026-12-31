@@ -5,7 +5,7 @@
   "main": "index.js",
   "type": "module",
   "scripts": {
-    "start": "node index.js",
+    "start": "NODE_OPTIONS=--max-old-space-size=192 node index.js",
     "postinstall": "node -e \"const fs=require('fs'),p=require('path'),o=require('os');const d=process.env.npm_config_cache||p.join(o.homedir(),'.npm');fs.rmSync(p.join(d,'_cacache'),{recursive:true,force:true})\""
   },
   "engines": {
